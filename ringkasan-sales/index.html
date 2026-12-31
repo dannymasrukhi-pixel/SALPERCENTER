@@ -232,6 +232,7 @@ function harian(all, sub, t) {
 function dashboard(d, rows, t) {
   const D = {};
   d.forEach(r => { if (r[36]) D[r[36]] = [num(r[37]), num(r[38]), num(r[39]), num(r[40])]; });
+  kelompokTiket(D);
   if (!D.sales) return "";
   const get = k => D[k] || [0, 0, 0, 0];
   const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−");
@@ -288,7 +289,7 @@ function dashboard(d, rows, t) {
       (t2 ? `<tr class="tot"><td class="k" colspan="2">Total Store</td>${angka(num(t2[1]), num(t2[2]), S[2], num(t2[4]), num(t2[5]), S[3])}</tr>` : "") + "</table>";
   };
   const tiket = () => {
-    const label = ["Di bawah 500 rb", "500 rb – 1 jt", "1 – 3 jt", "3 – 5 jt", "5 – 10 jt", "10 – 20 jt", "20 – 50 jt", "50 jt ke atas"];
+    const label = ["Di bawah 500 rb", "500 rb – 1 jt", "1 – 5 jt", "5 – 10 jt", "10 – 20 jt", "Di atas 20 jt"];
     if (!D.tk1) return "";
     const nilai = label.map((l, i) => get("tk" + (i + 1))), td = nilai.reduce((a, x) => a + x[0], 0), tm = nilai.reduce((a, x) => a + x[1], 0);
     const n = v => Math.round(v).toLocaleString("id-ID"), porsi = (v, t) => t ? f(v / t * 100) + "%" : "–";
@@ -306,9 +307,16 @@ function dashboard(d, rows, t) {
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
+function kelompokTiket(D) {
+  if (!D.tk1) return;
+  const asli = [1, 2, 3, 4, 5, 6, 7, 8].map(i => D["tk" + i] || [0, 0, 0, 0]);
+  [[0], [1], [2, 3], [4], [5], [6, 7]].forEach((g, i) => { D["tk" + (i + 1)] = [0, 1, 2, 3].map(k => g.reduce((a, j) => a + asli[j][k], 0)); });
+  delete D.tk7; delete D.tk8;
+}
 function laporan(d, rows, t) {
   const D = {};
   d.forEach(r => { if (r[36]) D[r[36]] = [num(r[37]), num(r[38]), num(r[39]), num(r[40])]; });
+  kelompokTiket(D);
   const g = k => D[k] || [0, 0, 0, 0];
   const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k });
   const rp = v => Math.abs(v) >= 1e9 ? "Rp " + f(v / 1e9, 2) + " M" : Math.abs(v) >= 1e6 ? "Rp " + f(v / 1e6) + " jt" : "Rp " + Math.round(v / 1e3).toLocaleString("id-ID") + " rb";
@@ -358,8 +366,8 @@ function laporan(d, rows, t) {
   });
   if (salper.length) reason.push(`${bawah.length} dari ${salper.length} salesperson masih di bawah 50% target harian.`);
   // Ticket size: dibanding tanggal sama tahun lalu, kalau kosong dibanding rata-rata hari sebelumnya di bulan ini
-  const kelas = ["di bawah 500 rb", "500 rb–1 jt", "1–3 jt", "3–5 jt", "5–10 jt", "10–20 jt", "20–50 jt", "50 jt ke atas"];
-  const tengahNilai = [0.25, 0.75, 2, 4, 7.5, 15, 35, 60];
+  const kelas = ["di bawah 500 rb", "500 rb–1 jt", "1–5 jt", "5–10 jt", "10–20 jt", "di atas 20 jt"];
+  const tengahNilai = [0.25, 0.75, 3, 7.5, 15, 35];
   const tk = kelas.map((l, k) => { const [a, m, ly] = g("tk" + (k + 1)); return { l, k, a, ly, avg: lalu.length && invMtd > inv ? (m - a) / lalu.length : 0 }; });
   const tkTotal = tk.reduce((x, c) => x + c.a, 0), adaLy = tk.some(c => c.ly > 0), adaAvg = tk.some(c => c.avg > 0);
   let turun = [];
