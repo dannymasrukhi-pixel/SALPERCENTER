@@ -14,6 +14,8 @@ h1{font-size:20px;margin:4px 0}.mu{color:var(--mu);font-size:12px}
 .c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px}.v{font-size:21px;font-weight:700}
 .x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;white-space:nowrap;cursor:pointer}button.on{background:#1f4e78;color:#fff}
+.tab{display:none}.tab.on{display:block}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
 </style>
 </head>
@@ -21,9 +23,10 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-s
 <main>
 <h1>Ringkasan Sales Pasar Baru</h1>
 <div class="mu" id="st">Memuat data…</div>
-<div class="k" id="kpi"></div>
-<div class="c x" id="tiebs" style="margin-bottom:12px"></div>
-<div class="c x" id="tb"></div>
+<nav id="nav"></nav>
+<div class="tab"><div class="k" id="kpi"></div></div>
+<div class="tab"><div class="c x" id="tb"></div></div>
+<div class="tab"><div class="c x" id="tiebs"></div></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -34,6 +37,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
 const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
+const tabs = [...document.querySelectorAll(".tab")];
+["Ringkasan", "Update Sales per Kategori", "TIEBS"].forEach((n, i) => {
+  const b = document.createElement("button"); b.textContent = n;
+  b.onclick = () => [...$("nav").children].forEach((x, j) => { x.classList.toggle("on", i === j); tabs[j].classList.toggle("on", i === j); });
+  $("nav").appendChild(b);
+});
+$("nav").children[0].click();
 function parse(t) {
   const rows = []; let row = [], v = "", q = false;
   for (let i = 0; i < t.length; i++) {
