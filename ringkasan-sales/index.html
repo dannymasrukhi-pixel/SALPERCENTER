@@ -57,7 +57,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <body>
 <main>
 <div class="ap"><div class="l"><div><h1>Mitra10 Pasar Baru</h1><div class="mu" id="st">Memuat data…</div></div>
-<div class="a"><button id="pasang" style="display:none">Pasang</button><button onclick="location.reload()">Refresh</button></div></div>
+<div class="a"><button id="pasang" style="display:none">Pasang</button><button id="bagi">Share</button><button onclick="location.reload()">Refresh</button></div></div>
 <nav id="nav"></nav>
 <div id="sheets" style="display:none"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div></div>
 <div class="tab" id="p-kpi"><div id="kpi"></div></div>
@@ -93,6 +93,14 @@ $("nav").children[0].click();
 $("cp").onclick = async () => {
   try { await navigator.clipboard.writeText($("wa").value); $("cpm").textContent = "Tersalin."; }
   catch (e) { $("wa").select(); $("cpm").textContent = document.execCommand("copy") ? "Tersalin." : "Tekan lama teks lalu pilih Salin."; }
+};
+$("bagi").onclick = async () => {
+  // Di menu laporan yang dibagikan teksnya, di menu lain link aplikasinya
+  const data = $("p-wa").classList.contains("on") && $("wa").value ? { text: $("wa").value } : { title: "Mitra10 Pasar Baru", url: location.href.split(/[?#]/)[0] };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.text || data.url); alert("Tersalin. Tempel di WhatsApp."); }
+  } catch (e) { if (e.name !== "AbortError") alert("Tidak bisa membagikan dari perangkat ini."); }
 };
 function parse(t) {
   const rows = []; let row = [], v = "", q = false;
