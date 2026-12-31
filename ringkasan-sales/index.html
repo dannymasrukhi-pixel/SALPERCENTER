@@ -55,6 +55,8 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 #nav button.merah{background:#c0362c;border-color:#c0362c;color:#fff}#nav button.merah.on{box-shadow:0 0 0 3px #f4a9a2}
 /* Judul "Dashboard Sales" disembunyikan di aplikasi, tetap muncul di gambar yang dibagikan */
 #kpi .db:not(.bagi) .hd{height:130px;padding-top:0}#kpi .db:not(.bagi) .hd b,#kpi .db:not(.bagi) .hd span{display:none}
+#upload{display:flex;flex-direction:column;gap:10px;max-width:528px;margin:14px auto 0;padding:18px;background:#fff;color:#14213d;border-radius:14px}#upload h2{margin:0;font-size:18px;color:#14213d}#upload p{margin:0;font-size:13px}#upload input{font:inherit;font-size:15px;padding:11px;border:1px solid #c7d1e2;border-radius:10px;background:#fff;color:#14213d;max-width:100%}#upload button{font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:#1d5fb8;color:#fff;cursor:pointer}#upload button:disabled{opacity:.6}#upm{font-weight:700}
+@media(max-width:560px){#upload{margin:14px 16px 0}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,6 +77,8 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <div class="tab" id="p-slp"><div id="slp"></div></div>
 <div class="tab" id="p-ins"><div id="ins"></div></div>
 <div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="30" aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
+<form id="upload"><h2>Upload Sales Detail Report</h2><p>File CSV dari sistem. Data 2027 masuk ke Data Sales, data 2026 ke Data Sales LY.</p>
+<input type="file" id="berkas" accept=".csv,text/csv"><input type="password" id="pin" placeholder="PIN upload" autocomplete="off"><button type="submit">Upload</button><p id="upm"></p></form>
 <div id="unduh"><button id="kirim">Share gambar</button><p id="pngm"></p></div>
 </main>
 <script>
@@ -86,7 +90,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
 const PANELS = ["kpi", "tb", "tiebs", "bln", "hr", "slp", "ins", "wa"];
-const show = id => { PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id)); if ($("unduh")) $("unduh").style.display = !id || id === "wa" ? "none" : "flex"; fit(); };
+const show = id => { PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id)); if ($("unduh")) $("unduh").style.display = !id || id === "wa" ? "none" : "flex"; if ($("upload")) $("upload").style.display = id === "kpi" ? "flex" : "none"; fit(); };
 const mark = (box, btn) => [...$(box).children].forEach(x => x.classList.toggle("on", x === btn));
 function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
@@ -173,6 +177,44 @@ if ($("kirim")) {
   $("kirim").onclick = proses;
   $("nav").addEventListener && $("nav").addEventListener("click", () => { siap = null; $("pngm").textContent = ""; });
 }
+// Upload Sales Detail Report: file dibaca di perangkat ini, lalu dikirim ke script di spreadsheet
+const UPLOAD_URL = ""; // isi dengan alamat web app Apps Script (berakhiran /exec)
+function bacaSDS(teks) {
+  const garis = teks.replace(/^\uFEFF/, "").split(/\r?\n/), awal = garis.findIndex(g => g.startsWith("Receipt Date") || g.startsWith('"Receipt Date"'));
+  if (awal < 0) throw new Error("Ini bukan file Sales Detail Report (judul kolom Receipt Date tidak ada).");
+  const pisah = garis[awal].includes(";") ? ";" : ",";
+  const belah = g => { const a = [""]; let kutip = false;
+    for (let i = 0; i < g.length; i++) { const c = g[i];
+      if (kutip) { if (c !== '"') a[a.length - 1] += c; else if (g[i + 1] === '"') { a[a.length - 1] += '"'; i++; } else kutip = false; }
+      else if (c === '"' && !a[a.length - 1]) kutip = true; else if (c === pisah) a.push(""); else a[a.length - 1] += c; }
+    return a; };
+  const rows = garis.slice(awal + 1).filter(g => /^"?\d{2}\/\d{2}\/\d{2}/.test(g)).map(g => belah(g).slice(0, 23));
+  if (!rows.length) throw new Error("File tidak berisi baris penjualan.");
+  if (rows.some(r => r.length < 23 || r[1] !== "10006")) throw new Error("Ada baris yang formatnya beda atau bukan toko 10006.");
+  return rows;
+}
+if ($("upload") && $("berkas")) $("upload").onsubmit = async e => {
+  e.preventDefault();
+  const tombol = e.target.querySelector("button"), pesan = t => $("upm").textContent = t, file = $("berkas").files[0];
+  if (!file) return pesan("Pilih file CSV dulu.");
+  tombol.disabled = true;
+  try {
+    pesan("Membaca file…");
+    const rows = bacaSDS(await file.text());
+    const hari = [...new Set(rows.map(r => r[0].slice(0, 8)))].sort((a, b) => a.split("/").reverse().join("").localeCompare(b.split("/").reverse().join("")));
+    const isi = `${rows.length.toLocaleString("id-ID")} baris, tanggal ${hari[0]}${hari.length > 1 ? " s.d. " + hari[hari.length - 1] : ""}`;
+    if (!UPLOAD_URL) return pesan(`File terbaca: ${isi}. Upload belum tersambung ke spreadsheet, jadi belum ada data yang dikirim.`);
+    if (!$("pin").value) return pesan("Isi PIN upload dulu.");
+    if (!confirm(`Upload ${isi}? Data pada tanggal tersebut akan diganti.`)) return pesan("");
+    pesan("Mengirim… jangan tutup aplikasi.");
+    const r = await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify({ pin: $("pin").value, rows }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.pesan);
+    $("berkas").value = ""; $("pin").value = "";
+    pesan(`Berhasil. ${j.hasil}. Angka di aplikasi berubah sekitar 5 menit lagi.`);
+  } catch (err) { pesan("Gagal: " + err.message); }
+  finally { tombol.disabled = false; }
+};
 function parse(t) {
   const rows = []; let row = [], v = "", q = false;
   for (let i = 0; i < t.length; i++) {
