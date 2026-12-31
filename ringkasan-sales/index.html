@@ -78,7 +78,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <div class="tab" id="p-ins"><div id="ins"></div></div>
 <div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="30" aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
 <form id="upload"><h2>Upload Sales Detail Report</h2><p>File CSV dari sistem. Data 2027 masuk ke Data Sales, data 2026 ke Data Sales LY.</p>
-<input type="file" id="berkas" accept=".csv,text/csv"><button type="submit">Upload</button><p id="upm"></p></form>
+<input type="file" id="berkas" accept=".csv,text/csv"><input type="password" id="pin" placeholder="PIN upload" autocomplete="off"><button type="submit">Upload</button><p id="upm"></p></form>
 <div id="unduh"><button id="kirim">Share gambar</button><p id="pngm"></p></div>
 </main>
 <script>
@@ -204,12 +204,13 @@ if ($("upload") && $("berkas")) $("upload").onsubmit = async e => {
     const hari = [...new Set(rows.map(r => r[0].slice(0, 8)))].sort((a, b) => a.split("/").reverse().join("").localeCompare(b.split("/").reverse().join("")));
     const isi = `${rows.length.toLocaleString("id-ID")} baris, tanggal ${hari[0]}${hari.length > 1 ? " s.d. " + hari[hari.length - 1] : ""}`;
     if (!UPLOAD_URL) return pesan(`File terbaca: ${isi}. Upload belum tersambung ke spreadsheet, jadi belum ada data yang dikirim.`);
+    if (!$("pin").value) return pesan("Isi PIN upload dulu.");
     if (!confirm(`Upload ${isi}? Data pada tanggal tersebut akan diganti.`)) return pesan("");
     pesan("Mengirim… jangan tutup aplikasi.");
-    const r = await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify({ rows }) });
+    const r = await fetch(UPLOAD_URL, { method: "POST", body: JSON.stringify({ pin: $("pin").value, rows }) });
     const j = await r.json();
     if (!j.ok) throw new Error(j.pesan);
-    $("berkas").value = "";
+    $("berkas").value = ""; $("pin").value = "";
     pesan(`Berhasil. ${j.hasil}. Angka di aplikasi berubah sekitar 5 menit lagi.`);
   } catch (err) { pesan("Gagal: " + err.message); }
   finally { tombol.disabled = false; }
