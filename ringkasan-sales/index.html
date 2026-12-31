@@ -59,9 +59,6 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <div id="sheets" style="display:none"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div></div>
 <div class="tab" id="p-kpi"><div id="kpi"></div></div>
 <div class="tab" id="p-tb"><div id="tb"></div></div>
-<div class="tab" id="p-tiebs"><div id="tiebs"></div></div>
-<div class="tab" id="p-bln"><div id="bln"></div></div>
-<div class="tab" id="p-hr"><div id="hr"></div></div>
 <div class="tab" id="p-slp"><div id="slp"></div></div>
 <div class="tab" id="p-ins"><div id="ins"></div></div>
 <div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="22" readonly aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
@@ -74,14 +71,14 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
-const PANELS = ["kpi", "tb", "tiebs", "bln", "hr", "slp", "ins", "wa"];
+const PANELS = ["kpi", "tb", "bln", "hr", "slp", "ins", "wa"];
 const show = id => { PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id)); fit(); };
 const mark = (box, btn) => [...$(box).children].forEach(x => x.classList.toggle("on", x === btn));
 function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
   b.onclick = () => { mark(box, b); click(); }; $(box).appendChild(b); return b;
 }
-[["Dashboard", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["WhatsApp", "wa"], ["Semua Sheet", ""]]
+[["Dashboard", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["WhatsApp", "wa"], ["Semua Sheet", ""]]
   .forEach(([n, id]) => button("nav", n, () => { $("sheets").style.display = id ? "none" : "block"; mark("sh", null); show(id); }));
 [["Update Sales", "tb"], ["Insentif Protection", "ins"], ["Analisa TIEBS", "tiebs"], ["Copy WA", "wa"], ["Rekap Salper", "slp"], ["Bulanan", "bln"], ["Harian", "hr"], ["Input Aktual"], ["Budget"], ["Data Sales"], ["Data Sales LY"], ["Database Salper"], ["Rekap Data"], ["Dash Data"], ["Publik", "kpi"]]
   .forEach(([n, id]) => { const b = button("sh", id ? n : "🔒 " + n, () => show(id)); if (!id) { b.disabled = true; b.style.opacity = .5; b.style.cursor = "default"; } });
@@ -205,9 +202,6 @@ function draw(d) {
   const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? pct(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
   const tgl = esc((d[1] || [])[1] || "–"), sub = "Mitra10 Pasar Baru, " + tgl;
   const info = { Traffic: ["people", "Jumlah pengunjung"], Invoice: ["receipt", "Jumlah transaksi"], "Effective Traffic": ["tag", "Invoice dibanding traffic"], "Basket Size": ["basket", "Sales per invoice"] };
-  $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : page("Analisa TIEBS", sub, d.slice(at + 1, at + 5).map(r => { const x = info[r[0]] || ["tag", ""];
-    return `<div class="bx"><div class="sh"><span class="ic">${icon(x[0])}</span><div><b style="font-size:13px">${esc(r[0])}</b><div class="s" style="font-size:10.5px">${x[1]}</div></div></div><hr><div class="s">Daily</div><div class="n" style="font-size:21px">${val(r, r[1])}</div><hr><div class="s">MTD</div><div class="n" style="font-size:21px">${val(r, r[2])}</div></div>`; }).join(""),
-    '<p class="ft">Tanda – berarti datanya belum diisi di Google Sheets.</p>');
   const block = (c, n) => d.slice(2).map(r => r.slice(c, c + n)).filter(r => r[0]);
   const bl = block(12, 4), sum = (a, i) => a.reduce((x, r) => x + num(r[i]), 0), jb = sum(bl, 1), ja = sum(bl, 2);
   $("bln").innerHTML = page("Sales Bulanan", sub, box("Aktual tahun ini", rp(ja), dec(jb ? ja / jb * 100 : 0) + "% dari budget setahun", 1, jb ? ja / jb * 100 : 0) + box("Budget setahun", rp(jb), bl.length + " bulan", 0),
