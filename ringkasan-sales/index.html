@@ -92,7 +92,7 @@ function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
   b.onclick = () => { mark(box, b); click(); }; $(box).appendChild(b); return b;
 }
-[["Dashboard", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["Report for WhatsApp", "wa"], ["Semua Sheet", ""]]
+[["Dashboard", "kpi"], ["Category", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["Report for WhatsApp", "wa"], ["Semua Sheet", ""]]
   .forEach(([n, id]) => { const b = button("nav", n, () => { $("sheets").style.display = id ? "none" : "block"; mark("sh", null); show(id); });
     if (n === "TIEBS" || n === "Semua Sheet") b.style.display = "none"; }); // disembunyikan; hapus baris ini untuk menampilkan lagi
 [["Update Sales", "tb"], ["Insentif Protection", "ins"], ["Analisa TIEBS", "tiebs"], ["Copy WA", "wa"], ["Rekap Salper", "slp"], ["Bulanan", "bln"], ["Harian", "hr"], ["Input Aktual"], ["Budget"], ["Data Sales"], ["Data Sales LY"], ["Database Salper"], ["Rekap Data"], ["Dash Data"], ["Publik", "kpi"]]
