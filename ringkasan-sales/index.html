@@ -64,7 +64,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <div class="tab" id="p-hr"><div id="hr"></div></div>
 <div class="tab" id="p-slp"><div id="slp"></div></div>
 <div class="tab" id="p-ins"><div id="ins"></div></div>
-<div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="22" readonly aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
+<div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="30" aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -197,6 +197,88 @@ function dashboard(d, rows, t) {
 <h2>Sales per Category<small>Sales dalam Rp juta</small></h2><table><colgroup><col style="width:155px">${'<col style="width:54px">'.repeat(6)}</colgroup><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table>
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
 }
+const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
+function laporan(d, rows, t) {
+  const D = {};
+  d.forEach(r => { if (r[36]) D[r[36]] = [num(r[37]), num(r[38]), num(r[39]), num(r[40])]; });
+  const g = k => D[k] || [0, 0, 0, 0];
+  const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k });
+  const rp = v => Math.abs(v) >= 1e9 ? "Rp " + f(v / 1e9, 2) + " M" : Math.abs(v) >= 1e6 ? "Rp " + f(v / 1e6) + " jt" : "Rp " + Math.round(v / 1e3).toLocaleString("id-ID") + " rb";
+  const n = v => v ? Math.round(v).toLocaleString("id-ID") : "belum diisi";
+  const utuh = v => "Rp " + Math.round(v).toLocaleString("id-ID");
+  const beda = (a, b) => (a >= b ? "+" : "−") + f(Math.abs(a / b - 1) * 100) + "%";
+  const [sales, mtd, lySales, lyMtd] = g("sales"), [budget, budgetMtd] = g("budget");
+  const [trf, , lyTrf] = g("traffic"), [inv, invMtd, lyInv] = g("invoice"), [bs, bsMtd, lyBs] = g("basket");
+  const eff = trf ? inv / trf * 100 : 0, lyEff = lyTrf ? lyInv / lyTrf * 100 : 0;
+  const tgl = (d[1] || [])[1] || "-", tercapai = sales >= budget, gap = Math.abs(budget - sales);
+
+  const hari = d.slice(2).map(r => r.slice(17, 25)).filter(r => r[0]);
+  const key = tgl.replace(/^(\d+) (\w+) \d\d(\d\d)$/, "$1-$2-$3"), i = hari.findIndex(r => r[0] === key);
+  const lalu = i < 0 ? [] : hari.slice(0, i).filter(r => r[0].slice(3) === key.slice(3) && num(r[2]) > 0);
+  const invAvg = lalu.length && invMtd > inv ? (invMtd - inv) / lalu.length : 0;
+  const bsAvg = invAvg ? (bsMtd * invMtd - bs * inv) / (invMtd - inv) : 0;
+
+  const salper = d.slice(2).map(r => r.slice(26, 29)).filter(r => r[0] && num(r[1]) !== 0);
+  const bagi = salper.length ? budget / salper.length : 0;
+  const ach = r => bagi ? num(r[1]) / bagi * 100 : 0;
+  const atas = salper.filter(r => ach(r) >= 100), bawah = salper.filter(r => ach(r) < 50), tengah = salper.length - atas.length - bawah.length;
+
+  const cat = rows.filter(r => r[0] !== "TOTAL STORE" && num(r[2]) > 0).map(r => ({ n: nm(r[0]), a: num(r[1]), b: num(r[2]) }));
+  const kurang = cat.filter(c => c.a < c.b).sort((x, y) => (y.b - y.a) - (x.b - x.a)).slice(0, 3);
+  const lebih = cat.filter(c => c.a >= c.b).sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 3);
+
+  const reason = [];
+  reason.push(tercapai ? `Sales tercapai ${f(sales / budget * 100)}%, lebih ${rp(gap)} dari budget.` : `Sales ${f(sales / budget * 100)}% dari budget, kurang ${rp(gap)}.`);
+  const cek = (nama, a, ly, avg, fmt) => {
+    if (!a) return;
+    const b = ly || avg;
+    if (!b) return;
+    reason.push(`${nama} ${a >= b ? "naik" : "turun"} ${beda(a, b).slice(1)} dibanding ${ly ? "tahun lalu" : "rata-rata harian bulan ini"} (${fmt(a)} vs ${fmt(b)}).`);
+  };
+  cek("Traffic", trf, lyTrf, 0, n);
+  cek("Effective traffic", eff, lyEff, 0, v => f(v) + "%");
+  cek("Invoice", inv, lyInv, invAvg, n);
+  cek("Basket size", bs, lyBs, bsAvg, utuh);
+  if (!tercapai && bs && inv) reason.push(`Untuk capai budget dengan basket size hari ini butuh ± ${n(budget / bs)} invoice (aktual ${n(inv)}).`);
+  const list = a => a.map(c => `${c.n} ${f(c.a / c.b * 100)}% (${c.a < c.b ? "−" : "+"}${rp(Math.abs(c.b - c.a))})`).join(", ");
+  if (!tercapai && kurang.length) reason.push("Gap terbesar: " + list(kurang) + ".");
+  if (tercapai && lebih.length) reason.push("Pendorong utama: " + list(lebih) + ".");
+  [["Sales Project", "project", 7], ["Private Brand", "brand", 8]].forEach(([nama, k]) => {
+    const [a, m] = g(k), ly = g(k)[2];
+    if (ly && a < ly) reason.push(`${nama} turun ${beda(a, ly).slice(1)} dari tahun lalu.`);
+    else if (!ly && sales && mtd && lalu.length && a / sales < m / mtd - 0.001) reason.push(`Kontribusi ${nama} ${f(a / sales * 100)}%, di bawah MTD ${f(m / mtd * 100)}%.`);
+  });
+  if (salper.length) reason.push(`${bawah.length} dari ${salper.length} salesperson masih di bawah 50% target harian.`);
+  if (!trf) reason.push("Traffic belum diisi, jadi pengaruh pengunjung belum bisa dinilai.");
+
+  const besok = i < 0 ? null : hari.slice(i + 1).find(r => num(r[1]) > 0);
+  const plan = [];
+  if (besok) {
+    const tb = num(besok[1]), basis = bsMtd || bs, bsT = basis * 1.03, invT = bsT ? Math.ceil(tb / bsT) : 0, sekarang = inv || invAvg;
+    plan.push(`Target ${besok[0].replace(/-/g, " ")}: sales ${rp(tb)}.`);
+    if (invT) {
+      plan.push(`Target invoice ${n(invT)} dengan basket size ${utuh(bsT)} (+3% dari rata-rata MTD) lewat bundling dan tawaran item pelengkap di kasir.`);
+      if (trf && eff) plan.push(`Dengan effective traffic ${f(eff)}%, butuh ± ${n(invT / eff * 100)} pengunjung. Sapa dan layani tiap pengunjung, follow up yang belum beli.`);
+      if (sekarang && invT > sekarang * 1.15) plan.push(`Invoice perlu naik ${beda(invT, sekarang).slice(1)}, jadi follow up penawaran project dan customer member sejak pagi.`);
+    }
+    if (kurang.length) plan.push(`Fokus ${kurang.map(c => c.n).join(", ")}: cek stok dan display, pastikan area dijaga, dorong promo di briefing.`);
+    if (salper.length) {
+      plan.push(`Target per salesperson ± ${rp(tb / salper.length)}. Cek progres jam 12, 15 dan 18.`);
+      if (bawah.length) plan.push(`Coaching ${bawah.length} orang di bawah 50%${atas.length ? ", dipasangkan dengan yang sudah 100%" : ""}: ${bawah.slice().sort((x, y) => num(x[1]) - num(y[1])).slice(0, 5).map(r => nm(r[0])).join(", ")}${bawah.length > 5 ? ", dll" : ""}.`);
+    }
+    if (budgetMtd > mtd) plan.push(`MTD masih kurang ${rp(budgetMtd - mtd)}, dicicil di hari-hari berikutnya.`);
+  } else plan.push("Budget hari berikutnya belum tersedia.");
+
+  const baris = (label, a, ly, fmt) => `${label}: ${a ? fmt(a) : "belum diisi"}${ly && a ? ` (LY ${fmt(ly)}, ${beda(a, ly)})` : ""}`;
+  const nomor = a => a.map((x, k) => `${k + 1}. ${x}`).join("\n");
+  return ["*LAPORAN SALES - MITRA10 PASAR BARU*", "Tanggal: " + tgl, "",
+    "*HARIAN*", baris("Sales", sales, lySales, rp), "Budget: " + rp(budget), "ACH: " + (budget ? f(sales / budget * 100) + "%" : "-"),
+    baris("Traffic", trf, lyTrf, n), baris("Invoice", inv, lyInv, n), baris("Effective Traffic", eff, lyEff, v => f(v) + "%"), baris("Basket Size", bs, lyBs, utuh), "",
+    "*MTD*", baris("Sales", mtd, lyMtd, rp), "Budget: " + rp(budgetMtd), "ACH: " + (budgetMtd ? f(mtd / budgetMtd * 100) + "%" : "-"), "",
+    "*ACHIEVEMENT SALESPERSON (harian)*", `≥100%: ${atas.length} orang`, `50–99%: ${tengah} orang`, `<50%: ${bawah.length} orang`, "",
+    "*REASON " + (tercapai ? "(ACHIEVE)" : "(TIDAK ACHIEVE)") + "*", nomor(reason), "", "*PLAN BESOK*", nomor(plan)].join("\n");
+}
+let waEdit = "";
 function draw(d) {
   const end = d.findIndex(r => r[0] === "TOTAL STORE"), rows = d.slice(4, end + 1).filter(r => r[0]), t = d[end];
   if (!t) throw new Error("format");
@@ -225,11 +307,9 @@ function draw(d) {
       '<h2>Tangga Insentif<small>Persen dari value excl. tax</small></h2><div class="tg">' + tier(0, "1–9 polis", 34, "#cfd8e6", "#14213d") + tier(10, "10–29 polis", 48, "#1d5fb8", "#fff") + tier(15, "30–49 polis", 64, "#0f2a56", "#fff") + tier(20, "50+ polis", 82, "#ffc857", "#2b1a02") + "</div>" +
       (belum.length ? '<h2>Selangkah Lagi<small>Target pertama: 10 polis</small></h2><div class="bx bl">' + belum.slice(0, 5).map(r => `<div class="nr"><b>${nama(r[0])}</b><span class="g">${Array.from({ length: 10 }, (_, i) => `<i class="${i < num(r[1]) ? "f" : ""}"></i>`).join("")}</span><span>kurang <b>${Math.max(0, 10 - num(r[1]))}</b></span></div>`).join("") + "</div>" : "") +
       "<h2>Semua Nama<small>Value dan insentif dalam Rp</small></h2>" + table(["Nama", "Polis", "Value", "%", "Insentif"], [...dapat, ...belum].map(r => [nama(r[0]), id(r[1]), id(r[2]), pct(r[3]), num(r[4]) ? id(r[4]) : "–"]), "z", [40, 12, 19, 11, 18]) : kosong);
-  const tv = i => (at < 0 ? [] : d[at + i] || []);
-  const part = (h, c) => ["*" + h + "*", "Sales: Rp " + id(t[c]), "Budget: Rp " + id(t[c + 1]), "ACH: " + (t[c + 2] || "-"),
-    ...[1, 2, 3, 4].map(i => (tv(i)[0] || "") + ": " + val(tv(i), tv(i)[h === "MTD" ? 2 : 1]))].join("\n");
-  $("wa").value = "*LAPORAN SALES HARIAN - MITRA10 PASAR BARU*\nTanggal: " + ((d[1] || [])[1] || "-") + "\n\n" + part("HARIAN", 1) + "\n\n" + part("MTD", 4) +
-    "\n\n*KONTRIBUSI MTD*\nSales Project: " + (t[7] || "-") + "\nPrivate Brand: " + (t[8] || "-");
+  const tglWa = (d[1] || [])[1] || "";
+  if (waEdit !== tglWa) { $("wa").value = laporan(d, rows, t); waEdit = ""; }
+  $("wa").oninput = () => { waEdit = tglWa; };
   $("wad").textContent = "Mitra10 Pasar Baru, " + ((d[1] || [])[1] || "–");
   const nk = r => r[0] === "TOTAL STORE" ? "Total Store" : `<span style="display:flex;align-items:center">${icon(r[0], 13)}<span>${nama(r[0])}</span></span>`;
   const isi = (r, c) => Object.assign(c, { tot: r[0] === "TOTAL STORE" });
