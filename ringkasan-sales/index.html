@@ -21,6 +21,8 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db hr{border:0;border-top:1px solid #0f2a5622;margin:9px 0}.db h2{font-size:16.5px;font-weight:800;margin:17px 23px 9px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
 .db h2 small{font-size:9.5px;font-weight:400;opacity:.75}.db .dot{display:inline-block;width:11px;height:5px;border-radius:3px;margin:0 4px 1px 8px}
 .db .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 23px}.db .tri .bx{padding:11px 9px}
+.db .tri.four{grid-template-columns:repeat(4,1fr);gap:6px}.db .four .bx{padding:9px 6px}.db .four .sh{gap:4px;min-height:40px}.db .four .ic{width:19px;height:19px;flex:none}.db .four .sh b{font-size:10.5px!important;line-height:1.15;display:block}.db .four .sh .s{font-size:7.5px!important}
+.db .four .n{font-size:13.5px}.db .four .p{font-size:8px;padding:1px 3px}.db .four .r{font-size:9px}
 .db .ic{width:23px;height:23px;border-radius:6px;background:#0f2a56;color:#ffc857;display:grid;place-items:center}
 .db .n{font-size:17px;font-weight:800;white-space:nowrap}.db .p{display:inline-block;border-radius:4px;padding:1px 5px;font-weight:700;font-size:9.5px;white-space:nowrap}
 .db .up{background:#d5f0e0;color:#0b6b40}.db .dn{background:#fbdcd5;color:#a3150c}.db .tu{color:#0b6b40}.db .td{color:#a3150c}.db .bar{height:5px;border-radius:3px;margin-top:2px}
@@ -100,6 +102,7 @@ function parse(t) {
   row.push(v); rows.push(row); return rows;
 }
 const ICON = {
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01",
   people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6",
   receipt: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6", basket: "M3 10h18l-2 10H5zM8 10l4-6 4 6M9 14v3M15 14v3",
   building: "M4 21V3h10v18M14 9h6v12M2 21h20M7 7h4M7 11h4M7 15h4", tag: "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01", shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
@@ -166,8 +169,9 @@ function dashboard(d, rows, t) {
 <div style="display:flex;gap:14px;align-items:center">${gauge(pc, pc >= 100 ? (i ? "#0b6b40" : "#0f8a55") : "#c0362c")}<div><div class="s">Growth</div><div class="gr">${g === null ? "–" : (g >= 0 ? "▲ " : "▼ ") + gtxt(g)}</div></div></div><hr>
 <div class="r"><div><div class="s">Budget</div><b style="font-size:11px">${short(B[i])}</b></div><div style="text-align:right"><div class="s">Tahun lalu</div><b style="font-size:11px">${S[i + 2] ? short(S[i + 2]) : "–"}</b></div></div></div>`;
   };
+  ["traffic", "invoice"].every(k => D[k]) && (D.effective = [0, 1, 2, 3].map(i => D.traffic[i] ? D.invoice[i] / D.traffic[i] * 100 : 0));
   const tiebs = (ic, title, sub, key, money) => `<div class="bx"><div class="sh"><span class="ic">${icon(ic)}</span><div><b style="font-size:12px">${title}</b><div class="s" style="font-size:8.500px">${sub}</div></div></div>` + ["Daily", "MTD"].map((l, i) => {
-    const a = get(key)[i], b = get(key)[i + 2], max = Math.max(a, b) || 1, val = v => v ? (money ? "Rp " : "") + whole(v) : "–";
+    const a = get(key)[i], b = get(key)[i + 2], max = Math.max(a, b) || 1, val = v => !v ? "–" : key === "effective" ? f(v) + "%" : (money ? "Rp " : "") + whole(v);
     return `${i ? "<hr>" : '<div style="height:8px"></div>'}<div class="r"><span class="s">${l}</span>${gpill(growth(a, b))}</div><div class="n">${val(a)}</div>
 <div class="bar" style="width:${a / max * 100}%;background:#1d5fb8"></div><div class="bar" style="width:${b / max * 100}%;background:#aab6c8"></div><div class="r" style="margin-top:3px"><span class="s">Last year</span><b>${val(b)}</b></div>`;
   }).join("") + "</div>";
@@ -184,8 +188,8 @@ function dashboard(d, rows, t) {
   };
   return `<div class="db"><div class="hd"><b>Dashboard Sales</b><span>Mitra10 Pasar Baru, ${esc(dd)} ${esc(long)} ${esc(yy)}</span></div>
 <div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
-<h2>Traffic, Invoice, Basket Size<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
-<div class="tri">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
+<h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
+<div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
 <h2>Sales per Category<small>Sales dalam Rp juta</small></h2><table><colgroup><col style="width:155px">${'<col style="width:54px">'.repeat(6)}</colgroup><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table>
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
