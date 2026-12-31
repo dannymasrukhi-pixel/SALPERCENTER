@@ -27,6 +27,10 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;bord
 <div class="tab"><div class="k" id="kpi"></div></div>
 <div class="tab"><div class="c x" id="tb"></div></div>
 <div class="tab"><div class="c x" id="tiebs"></div></div>
+<div class="tab"><div class="c x" id="bln"></div></div>
+<div class="tab"><div class="c x" id="hr" style="max-height:70vh;overflow:auto"></div></div>
+<div class="tab"><div class="c x" id="slp"></div></div>
+<div class="tab"><div class="c x" id="ins"></div></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -38,7 +42,7 @@ const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
 const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
 const tabs = [...document.querySelectorAll(".tab")];
-["Ringkasan", "Update Sales per Kategori", "TIEBS"].forEach((n, i) => {
+["Ringkasan", "Update Sales per Kategori", "TIEBS", "Bulanan", "Harian", "Rekap Salper", "Insentif Protection"].forEach((n, i) => {
   const b = document.createElement("button"); b.textContent = n;
   b.onclick = () => [...$("nav").children].forEach((x, j) => { x.classList.toggle("on", i === j); tabs[j].classList.toggle("on", i === j); });
   $("nav").appendChild(b);
@@ -71,6 +75,15 @@ function draw(d) {
   const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? esc(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
   $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : "<table><tr><th>TIEBS</th><th>Harian</th><th>MTD</th></tr>" +
     d.slice(at + 1, at + 5).map(r => `<tr><td>${esc(r[0])}</td><td>${val(r, r[1])}</td><td>${val(r, r[2])}</td></tr>`).join("") + "</table>";
+  const block = (c, n) => d.slice(2).map(r => r.slice(c, c + n)).filter(r => r[0]);
+  const tbl = (h, r) => r.length ? "<table><tr>" + h.map(x => `<th>${x}</th>`).join("") + "</tr>" + r.map(x => "<tr>" + x.map(y => `<td>${y}</td>`).join("") + "</tr>").join("") + "</table>" : "Belum ada data.";
+  const n = v => v ? id(v) : "–", sg = v => !v ? "–" : (/^[-(]/.test(v) ? "-" : "") + Math.round(Math.abs(num(v.replace(/[()-]/g, "")))).toLocaleString("id-ID");
+  $("bln").innerHTML = tbl(["Bulan", "Budget", "Aktual", "ACH"], block(12, 4).map(r => [esc(r[0]), n(r[1]), n(r[2]), ach(r[3])]));
+  $("hr").innerHTML = tbl(["Tanggal", "Budget", "Aktual", "ACH", "Budget MTD", "Aktual MTD", "ACH MTD", "Selisih MTD"], block(17, 8).map(r => [esc(r[0]), n(r[1]), n(r[2]), ach(r[3]), n(r[4]), n(r[5]), ach(r[6]), sg(r[7])]));
+  $("slp").innerHTML = tbl(["Salesperson", "Peringkat", "Harian", "MTD"], block(26, 3).map((r, i) => [esc(r[0]), i + 1, n(r[1]), n(r[2])]));
+  const ins = block(30, 5);
+  $("ins").innerHTML = `<p><b>Total ${id(ins.reduce((a, r) => a + num(r[1]), 0))} polis · insentif Rp ${id(ins.reduce((a, r) => a + num(r[4]), 0))}</b></p>` +
+    tbl(["Nama", "Polis", "Value", "%", "Insentif"], ins.map(r => [esc(r[0]), n(r[1]), n(r[2]), esc(r[3] || "–"), id(r[4])]));
   const head = ["Kategori","Harian","Budget","ACH","MTD","Budget MTD","ACH MTD","Project","Private Brand","Receipt","Rata-rata"];
   $("tb").innerHTML = "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
     rows.map(r => "<tr>" + [esc(r[0]), id(r[1]), id(r[2]), ach(r[3]), id(r[4]), id(r[5]), ach(r[6]), esc(r[7] || "–"), esc(r[8] || "–"), id(r[9]), id(r[10])].map(x => `<td>${x}</td>`).join("") + "</tr>").join("") + "</table>";
