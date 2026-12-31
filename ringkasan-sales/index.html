@@ -53,6 +53,8 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db table.tk td:nth-child(n+2){background:none;font-weight:500}.db table.tk td:nth-child(2),.db table.tk td:nth-child(5){font-weight:800}.db table.tk .tu{color:#0b6b40;font-weight:700}.db table.tk .td{color:#a3150c;font-weight:700}.db table.tk tr:nth-child(odd) td{background:#f1f5fc}.db table.tk tr.tot td{background:#dce7f5;font-weight:800}
 #unduh{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px 16px 28px;max-width:560px;margin:auto}#unduh button{flex:1;font:inherit;font-weight:700;padding:13px;border-radius:10px;border:1px solid #1d5fb8;background:#1d5fb8;color:#fff;cursor:pointer}#unduh #kirim{background:#0f8a55;border-color:#0f8a55}#unduh button:disabled{opacity:.6}#unduh p{flex-basis:100%;margin:0;text-align:center;font-size:12px}
 #nav button.merah{background:#c0362c;border-color:#c0362c;color:#fff}#nav button.merah.on{box-shadow:0 0 0 3px #f4a9a2}
+/* Judul "Dashboard Sales" disembunyikan di aplikasi, tetap muncul di gambar yang dibagikan */
+#kpi .db:not(.bagi) .hd{height:130px;padding-top:0}#kpi .db:not(.bagi) .hd b,#kpi .db:not(.bagi) .hd span{display:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -116,7 +118,7 @@ async function gambar() {
   });
   const el = document.querySelector(".tab.on .db");
   // Selalu pakai susunan HP (satu kolom), lalu dipotong per bagian supaya WhatsApp tidak mengecilkannya
-  el.classList.remove("desk"); el.style.zoom = 1;
+  el.classList.remove("desk"); el.classList.add("bagi"); el.style.zoom = 1;
   if (!el.classList.contains("pg")) el.style.width = "525px";
   try {
     const lebar = el.offsetWidth, rasio = 1080 / lebar;
@@ -144,7 +146,7 @@ async function gambar() {
       files.push(new File([blob], `Mitra10-PSB-${menu}-${tanggal}-${i + 1}.png`, { type: "image/png" }));
     }
     return files;
-  } finally { el.style.width = ""; fit(); }
+  } finally { el.style.width = ""; el.classList.remove("bagi"); fit(); }
 }
 function unduh(file) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
