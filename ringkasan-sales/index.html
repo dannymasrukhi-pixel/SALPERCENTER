@@ -34,7 +34,10 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db th,.db td{padding:0 5px;height:28.5px;border-bottom:1px solid #e1e6ee;text-align:right;white-space:nowrap}
 .db tr:first-child{background:#0f2a56}.db th{background:#0f2a56;color:#fff;height:26px;font-size:9px;border:0}.db th:first-child,.db td:first-child{text-align:left;padding-left:9px;font-weight:600}
 .db td:nth-child(n+5){background:#f1f5fc}.db td:nth-child(2),.db td:nth-child(5){font-weight:700}.db td svg{display:inline-block;vertical-align:-3px;margin-right:5px;color:#1d5fb8}
-.db tr.tot td{background:#dce7f5;font-weight:800;height:33px;border:0}.db .ft{margin:14px 23px 0;font-size:9.5px;opacity:.75}
+.db tr.tot td{background:#dce7f5;font-weight:800;height:33px;border:0}.db table.tl{font-size:10px}.db table.tl td{background:#fff;text-align:right;font-weight:400;padding:0 4px}.db table.tl td.k{text-align:left;font-weight:600;padding-left:5px}
+.db table.tl td.t{text-align:left;font-weight:800;padding-left:4px;padding-right:0;font-size:9.5px;background:#e4ecf8;border-bottom:2px solid #9fb2cf}.db table.tl td.m{background:#f1f5fc}.db table.tl td.b{font-weight:700}
+.db table.tl tr.sub td{background:#fff3d1;font-weight:800;height:25px}.db table.tl tr.end td{border-bottom:2px solid #9fb2cf}.db table.tl tr.tot td{background:#dce7f5;font-weight:800;border:0}
+.db .ft{margin:14px 23px 0;font-size:9.5px;opacity:.75}
 .pg{font-size:12px}.pg .hd{padding:16px 16px 0;height:182px}.pg .top{margin:-108px 16px 0}.pg .hd b{font-size:27px}.pg h2{margin:18px 16px 9px;font-size:17px}.pg h2 small{font-size:11px}.pg .tri{margin:0 16px}.pg .big{font-size:25px}.pg .ft{margin:14px 16px 0;font-size:11px}
 .pg table{width:calc(100% - 32px);margin:0 16px;font-size:12px}.pg th{font-size:10.5px;height:30px}.pg th,.pg td{padding:0 6px}.pg td{height:34px}.pg td:first-child{white-space:normal;line-height:1.2}
 .pg table.w{font-size:10px}.pg table.w th{font-size:9px;white-space:normal;line-height:1.15}.pg table.w th,.pg table.w td{padding:0 3px}.pg table.w th:first-child,.pg table.w td:first-child{padding-left:8px}.pg .p{font-size:.95em}.pg table.w .p{padding:1px 3px}
@@ -183,18 +186,32 @@ function dashboard(d, rows, t) {
 <div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s"><b>${short(v)}</b></div>` : ""}</div></div>
 <div class="r ly"><span class="s">Last year</span>${gpill(growth(v, old))}</div><div class="ly"><b>${old ? short(old) : "–"}</b>${mipro && get("miproqty")[i + 2] ? " · " + whole(get("miproqty")[i + 2]) + " polis" : ""}</div>`;
   }).join("") + "</div>";
-  const cat = r => {
-    const total = r[0] === "TOTAL STORE", ly = total ? S : get(r[0]), l1 = total ? S[2] : ly[2], l2 = total ? S[3] : ly[3];
-    const name = r[0].toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
-    return `<tr class="${total ? "tot" : ""}"><td>${total ? "" : icon(r[0], 12)}${esc(name)}</td><td>${f(num(r[1]) / 1e6, 0)}</td><td>${apill(num(r[1]), num(r[2]))}</td><td>${gplain(growth(num(r[1]), l1))}</td>
-<td>${f(num(r[4]) / 1e6, 0)}</td><td>${apill(num(r[4]), num(r[5]))}</td><td>${gplain(growth(num(r[4]), l2))}</td></tr>`;
+  // Team Leader dan kategori yang dipegang (ubah di sini kalau ada pergantian)
+  const TL = [["Darul", ["FLOORING AND WALL"]], ["Rizky", ["PAINT AND SUNDRIES"]], ["Agus", ["BUILDING MATERIAL"]], ["Anang", ["APPLIANCES", "KITCHEN", "MISCELLANEOUS"]],
+    ["Toby", ["DOORS AND WINDOWS", "HARDWARE", "TOOLS"]], ["Adi", ["ELECTRICAL AND LIGHTING"]], ["Gunawan", ["BATHROOM"]], ["Asrul", ["PLUMBING"]], ["Mansur", ["HOUSEWARE & HOBBIES"]]];
+  const nama2 = k => k.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
+  const angka = (v, b, l1, v2, b2, l2) => `<td class="b">${f(v / 1e6, 0)}</td><td>${apill(v, b)}</td><td>${gplain(growth(v, l1))}</td><td class="m b">${f(v2 / 1e6, 0)}</td><td class="m">${apill(v2, b2)}</td><td class="m">${gplain(growth(v2, l2))}</td>`;
+  const tabelTL = () => {
+    const cats = rows.filter(r => r[0] !== "TOTAL STORE"), mapped = TL.flatMap(x => x[1]);
+    const groups = TL.concat([["–", cats.map(r => r[0]).filter(k => !mapped.includes(k))]]);
+    const body = groups.map(([tl, ks]) => {
+      const g = ks.map(k => cats.find(r => r[0] === k)).filter(Boolean);
+      if (!g.length) return "";
+      const lines = g.map((r, i) => `<tr class="${i === g.length - 1 && g.length === 1 ? "end" : ""}">${i ? "" : `<td class="t" rowspan="${g.length + (g.length > 1 ? 1 : 0)}">${tl}</td>`}<td class="k">${icon(r[0], 11)}${esc(nama2(r[0]))}</td>${angka(num(r[1]), num(r[2]), get(r[0])[2], num(r[4]), num(r[5]), get(r[0])[3])}</tr>`).join("");
+      if (g.length === 1) return lines;
+      const sum = i => g.reduce((a, r) => a + num(r[i]), 0), ly = i => g.reduce((a, r) => a + get(r[0])[i], 0);
+      return lines + `<tr class="sub end"><td class="k">Total ${tl}</td>${angka(sum(1), sum(2), ly(2), sum(4), sum(5), ly(3))}</tr>`;
+    }).join("");
+    const t2 = rows.find(r => r[0] === "TOTAL STORE");
+    return `<table class="tl"><colgroup><col style="width:46px"><col style="width:127px">${'<col style="width:51px">'.repeat(6)}</colgroup><tr><th>TL</th><th style="text-align:left">Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${body}` +
+      (t2 ? `<tr class="tot"><td class="k" colspan="2">Total Store</td>${angka(num(t2[1]), num(t2[2]), S[2], num(t2[4]), num(t2[5]), S[3])}</tr>` : "") + "</table>";
   };
   return `<div class="db"><div class="hd"><b>Dashboard Sales</b><span>Mitra10 Pasar Baru, ${esc(dd)} ${esc(long)} ${esc(yy)}</span></div>
 <div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
 <h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
 <div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
-<h2>Sales per Category<small>Sales dalam Rp juta</small></h2><table><colgroup><col style="width:155px">${'<col style="width:54px">'.repeat(6)}</colgroup><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table>
+<h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
