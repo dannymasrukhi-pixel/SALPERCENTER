@@ -92,7 +92,7 @@ function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
   b.onclick = () => { mark(box, b); click(); }; $(box).appendChild(b); return b;
 }
-[["Dashboard", "kpi"], ["Category", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["Report for WhatsApp", "wa"], ["Semua Sheet", ""]]
+[["Dashboard", "kpi"], ["Category", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["Reason", "wa"], ["Semua Sheet", ""]]
   .forEach(([n, id]) => { const b = button("nav", n, () => { $("sheets").style.display = id ? "none" : "block"; mark("sh", null); show(id); });
     if (n === "TIEBS" || n === "Semua Sheet") b.style.display = "none"; }); // disembunyikan; hapus baris ini untuk menampilkan lagi
 [["Update Sales", "tb"], ["Insentif Protection", "ins"], ["Analisa TIEBS", "tiebs"], ["Copy WA", "wa"], ["Rekap Salper", "slp"], ["Bulanan", "bln"], ["Harian", "hr"], ["Input Aktual"], ["Budget"], ["Data Sales"], ["Data Sales LY"], ["Database Salper"], ["Rekap Data"], ["Dash Data"], ["Publik", "kpi"]]
@@ -443,8 +443,8 @@ function draw(d) {
       (belum.length ? '<h2>Selangkah Lagi<small>Target pertama: 10 polis</small></h2><div class="bx bl">' + belum.slice(0, 5).map(r => `<div class="nr"><b>${nama(r[0])}</b><span class="g">${Array.from({ length: 10 }, (_, i) => `<i class="${i < num(r[1]) ? "f" : ""}"></i>`).join("")}</span><span>kurang <b>${Math.max(0, 10 - num(r[1]))}</b></span></div>`).join("") + "</div>" : "") +
       "<h2>Semua Nama<small>Value dan insentif dalam Rp</small></h2>" + table(["Nama", "Polis", "Value", "%", "Insentif"], [...dapat, ...belum].map(r => [nama(r[0]), id(r[1]), id(r[2]), pct(r[3]), num(r[4]) ? id(r[4]) : "–"]), "z", [40, 12, 19, 11, 18]) : kosong);
   const tglWa = (d[1] || [])[1] || "";
-  // Tombol Report for WhatsApp merah kalau sales harian belum sampai budget
-  const nilai = k => num((d.find(r => r[36] === k) || [])[37]), tombolWa = [...$("nav").children].find(b => b.textContent === "Report for WhatsApp");
+  // Tombol Reason merah kalau sales harian belum sampai budget
+  const nilai = k => num((d.find(r => r[36] === k) || [])[37]), tombolWa = [...$("nav").children].find(b => b.textContent === "Reason");
   if (tombolWa) tombolWa.classList.toggle("merah", nilai("sales") < nilai("budget"));
   if (waEdit !== tglWa) { $("wa").value = laporan(d, rows, t); waEdit = ""; }
   $("wa").oninput = () => { waEdit = tglWa; };
