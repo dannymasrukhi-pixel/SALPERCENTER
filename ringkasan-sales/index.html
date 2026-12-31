@@ -50,7 +50,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .pg #cp{border:0;border-radius:10px;background:#ffc857;color:#2b1a02;font-weight:800;min-height:44px;padding:0 18px;width:100%}.pg #wa{width:100%;font:inherit;line-height:1.5;color:#14213d;background:#f1f5fc;border:0;border-radius:10px;padding:12px;margin-top:10px;resize:vertical}
 .db.desk:not(.pg){display:grid;grid-template-columns:525px 525px;align-content:start}.db.desk:not(.pg)>.hd{grid-column:1/-1}
 .db.desk .kanan{margin-top:-118px}.db.desk .kanan h2:first-child{color:#fff;margin-top:0;height:31px;align-items:center}.db.desk .kanan table{box-shadow:0 8px 18px #0f2a5630}
-.db table.tk td:nth-child(n+2){background:none;font-weight:500}.db table.tk td:nth-child(2),.db table.tk td:nth-child(4){font-weight:800}.db table.tk tr:nth-child(odd) td{background:#f1f5fc}.db table.tk tr.tot td{background:#dce7f5;font-weight:800}
+.db table.tk td:nth-child(n+2){background:none;font-weight:500}.db table.tk td:nth-child(2),.db table.tk td:nth-child(5){font-weight:800}.db table.tk .tu{color:#0b6b40;font-weight:700}.db table.tk .td{color:#a3150c;font-weight:700}.db table.tk tr:nth-child(odd) td{background:#f1f5fc}.db table.tk tr.tot td{background:#dce7f5;font-weight:800}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -226,17 +226,18 @@ function dashboard(d, rows, t) {
     if (!D.tk1) return "";
     const nilai = label.map((l, i) => get("tk" + (i + 1))), td = nilai.reduce((a, x) => a + x[0], 0), tm = nilai.reduce((a, x) => a + x[1], 0);
     const n = v => Math.round(v).toLocaleString("id-ID"), porsi = (v, t) => t ? f(v / t * 100) + "%" : "–";
-    return `<h2>Ticket Size<small>Jumlah invoice, nilai tanpa pajak</small></h2><table class="tk"><colgroup><col style="width:159px">${'<col style="width:80px">'.repeat(4)}</colgroup><tr><th>Nilai per invoice</th><th>Daily</th><th>%</th><th>MTD</th><th>%</th></tr>` +
-      label.map((l, i) => `<tr><td>${l}</td><td>${n(nilai[i][0])}</td><td>${porsi(nilai[i][0], td)}</td><td>${n(nilai[i][1])}</td><td>${porsi(nilai[i][1], tm)}</td></tr>`).join("") +
-      `<tr class="tot"><td>Total invoice</td><td>${n(td)}</td><td>${porsi(td, td)}</td><td>${n(tm)}</td><td>${porsi(tm, tm)}</td></tr></table>`;
+    const ld = nilai.reduce((a, x) => a + x[2], 0), lm = nilai.reduce((a, x) => a + x[3], 0), g = (v, l) => gplain(l > 0 ? (v / l - 1) * 100 : null);
+    const sel = x => `<td>${n(x[0])}</td><td>${porsi(x[0], td)}</td><td>${g(x[0], x[2])}</td><td>${n(x[1])}</td><td>${porsi(x[1], tm)}</td><td>${g(x[1], x[3])}</td>`;
+    return `<h2>Ticket Size<small>Jumlah invoice, nilai tanpa pajak</small></h2><table class="tk"><colgroup><col style="width:133px">${'<col style="width:52px"><col style="width:58px"><col style="width:63px">'.repeat(2)}</colgroup><tr><th>Nilai per invoice</th>${'<th>Daily</th><th>%</th><th>Growth</th>'}<th>MTD</th><th>%</th><th>Growth</th></tr>` +
+      label.map((l, i) => `<tr><td>${l}</td>${sel(nilai[i])}</tr>`).join("") + `<tr class="tot"><td>Total invoice</td>${sel([td, tm, ld, lm])}</tr></table>`;
   };
   return `<div class="db"><div class="hd"><b>Dashboard Sales</b><span>Mitra10 Pasar Baru, ${esc(dd)} ${esc(long)} ${esc(yy)}</span></div>
 <div class="kiri"><div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
 <h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
 <div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
-</div><div class="kanan"><h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
-<p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p>${tiket()}</div></div>`;
+</div><div class="kanan">${tiket()}<h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
+<p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
 function laporan(d, rows, t) {
