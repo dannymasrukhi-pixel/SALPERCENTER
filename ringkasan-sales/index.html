@@ -52,6 +52,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db.desk .kanan{margin-top:-118px}.db.desk .kanan h2:first-child{color:#fff;margin-top:0;height:31px;align-items:center}.db.desk .kanan table{box-shadow:0 8px 18px #0f2a5630}
 .db table.tk td:nth-child(n+2){background:none;font-weight:500}.db table.tk td:nth-child(2),.db table.tk td:nth-child(5){font-weight:800}.db table.tk .tu{color:#0b6b40;font-weight:700}.db table.tk .td{color:#a3150c;font-weight:700}.db table.tk tr:nth-child(odd) td{background:#f1f5fc}.db table.tk tr.tot td{background:#dce7f5;font-weight:800}
 #unduh{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px 16px 28px;max-width:560px;margin:auto}#unduh button{flex:1;font:inherit;font-weight:700;padding:13px;border-radius:10px;border:1px solid #1d5fb8;background:#1d5fb8;color:#fff;cursor:pointer}#unduh #kirim{background:#0f8a55;border-color:#0f8a55}#unduh button:disabled{opacity:.6}#unduh p{flex-basis:100%;margin:0;text-align:center;font-size:12px}
+#nav button.merah{background:#c0362c;border-color:#c0362c;color:#fff}#nav button.merah.on{box-shadow:0 0 0 3px #f4a9a2}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -400,7 +401,7 @@ function laporan(d, rows, t) {
     baris("Traffic", trf, lyTrf, n), baris("Invoice", inv, lyInv, n), baris("Effective Traffic", eff, lyEff, v => f(v) + "%"), baris("Basket Size", bs, lyBs, utuh), "",
     "*MTD*", baris("Sales", mtd, lyMtd, rp), "Budget: " + rp(budgetMtd), "ACH: " + (budgetMtd ? f(mtd / budgetMtd * 100) + "%" : "-"), "",
     "*ACHIEVEMENT SALESPERSON (harian)*", `≥100%: ${atas.length} orang`, `50–99%: ${tengah} orang`, `<50%: ${bawah.length} orang`, "",
-    "*REASON " + (tercapai ? "(ACHIEVE)" : "(TIDAK ACHIEVE)") + "*", nomor(reason), "", "*PLAN BESOK*", nomor(plan)].join("\n");
+    ...(tercapai ? [] : ["*REASON (TIDAK ACHIEVE)*", nomor(reason), ""]), "*PLAN BESOK*", nomor(plan)].join("\n");
 }
 let waEdit = "";
 function draw(d) {
@@ -432,6 +433,9 @@ function draw(d) {
       (belum.length ? '<h2>Selangkah Lagi<small>Target pertama: 10 polis</small></h2><div class="bx bl">' + belum.slice(0, 5).map(r => `<div class="nr"><b>${nama(r[0])}</b><span class="g">${Array.from({ length: 10 }, (_, i) => `<i class="${i < num(r[1]) ? "f" : ""}"></i>`).join("")}</span><span>kurang <b>${Math.max(0, 10 - num(r[1]))}</b></span></div>`).join("") + "</div>" : "") +
       "<h2>Semua Nama<small>Value dan insentif dalam Rp</small></h2>" + table(["Nama", "Polis", "Value", "%", "Insentif"], [...dapat, ...belum].map(r => [nama(r[0]), id(r[1]), id(r[2]), pct(r[3]), num(r[4]) ? id(r[4]) : "–"]), "z", [40, 12, 19, 11, 18]) : kosong);
   const tglWa = (d[1] || [])[1] || "";
+  // Tombol Report for WhatsApp merah kalau sales harian belum sampai budget
+  const nilai = k => num((d.find(r => r[36] === k) || [])[37]), tombolWa = [...$("nav").children].find(b => b.textContent === "Report for WhatsApp");
+  if (tombolWa) tombolWa.classList.toggle("merah", nilai("sales") < nilai("budget"));
   if (waEdit !== tglWa) { $("wa").value = laporan(d, rows, t); waEdit = ""; }
   $("wa").oninput = () => { waEdit = tglWa; };
   $("wad").textContent = "Mitra10 Pasar Baru, " + ((d[1] || [])[1] || "–");
