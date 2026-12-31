@@ -291,6 +291,20 @@ function laporan(d, rows, t) {
     else if (!ly && sales && mtd && lalu.length && a / sales < m / mtd - 0.001) reason.push(`Kontribusi ${nama} ${f(a / sales * 100)}%, di bawah MTD ${f(m / mtd * 100)}%.`);
   });
   if (salper.length) reason.push(`${bawah.length} dari ${salper.length} salesperson masih di bawah 50% target harian.`);
+  // Ticket size: dibanding tanggal sama tahun lalu, kalau kosong dibanding rata-rata hari sebelumnya di bulan ini
+  const kelas = ["di bawah 500 rb", "500 rb–1 jt", "1–3 jt", "3–5 jt", "5–10 jt", "10–20 jt", "20–50 jt", "50 jt ke atas"];
+  const tengahNilai = [0.25, 0.75, 2, 4, 7.5, 15, 35, 60];
+  const tk = kelas.map((l, k) => { const [a, m, ly] = g("tk" + (k + 1)); return { l, k, a, ly, avg: lalu.length && invMtd > inv ? (m - a) / lalu.length : 0 }; });
+  const tkTotal = tk.reduce((x, c) => x + c.a, 0), adaLy = tk.some(c => c.ly > 0), adaAvg = tk.some(c => c.avg > 0);
+  let turun = [];
+  if (tkTotal && (adaLy || adaAvg)) {
+    const acuan = c => adaLy ? c.ly : c.avg, dasar = adaLy ? "tahun lalu" : "rata-rata harian bulan ini";
+    const ubah = tk.map(c => ({ ...c, b: acuan(c), s: c.a - acuan(c) })).filter(c => tercapai ? c.s >= 1 : c.s <= -1)
+      .sort((x, y) => Math.abs(y.s) * tengahNilai[y.k] - Math.abs(x.s) * tengahNilai[x.k]).slice(0, 3);
+    if (!tercapai) turun = ubah;
+    if (ubah.length) reason.push(`Ticket size: invoice ${tercapai ? "naik" : "turun"} dibanding ${dasar} di ${ubah.map(c => `${c.l} (${n(c.a) === "belum diisi" ? 0 : n(c.a)} vs ${Math.round(c.b).toLocaleString("id-ID")})`).join(", ")}.`);
+  }
+  if (tkTotal) reason.push(`${f(tk[0].a / tkTotal * 100)}% invoice hari ini nilainya di bawah 500 rb.`);
   if (!trf) reason.push("Traffic belum diisi, jadi pengaruh pengunjung belum bisa dinilai.");
 
   const besok = i < 0 ? null : hari.slice(i + 1).find(r => num(r[1]) > 0);
@@ -303,6 +317,9 @@ function laporan(d, rows, t) {
       if (trf && eff) plan.push(`Dengan effective traffic ${f(eff)}%, butuh ± ${n(invT / eff * 100)} pengunjung. Sapa dan layani tiap pengunjung, follow up yang belum beli.`);
       if (sekarang && invT > sekarang * 1.15) plan.push(`Invoice perlu naik ${beda(invT, sekarang).slice(1)}, jadi follow up penawaran project dan customer member sejak pagi.`);
     }
+    const besar = turun.filter(c => c.k >= 2);
+    if (besar.length) plan.push(`Kejar invoice ${besar.map(c => c.l).join(", ")}: follow up penawaran yang belum closing, pelanggan project dan member.`);
+    if (tkTotal && tk[0].a / tkTotal >= 0.4) plan.push("Naikkan invoice di bawah 500 rb ke kelompok di atasnya dengan tawaran item pelengkap dan paket bundling.");
     if (kurang.length) plan.push(`Fokus ${kurang.map(c => c.n).join(", ")}: cek stok dan display, pastikan area dijaga, dorong promo di briefing.`);
     if (salper.length) {
       plan.push(`Target per salesperson ± ${rp(tb / salper.length)}. Cek progres jam 12, 15 dan 18.`);
