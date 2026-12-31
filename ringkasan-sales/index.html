@@ -23,6 +23,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 23px}.db .tri .bx{padding:11px 9px}
 .db .tri.four{grid-template-columns:repeat(4,1fr);gap:6px}.db .four .bx{padding:9px 6px}.db .four .sh{gap:4px;min-height:40px}.db .four .ic{width:19px;height:19px;flex:none}.db .four .sh b{font-size:10.5px!important;line-height:1.15;display:block}.db .four .sh .s{font-size:7.5px!important}
 .db .four .n{font-size:13.5px}.db .four .p{font-size:8px;padding:1px 3px}.db .four .r{font-size:9px}
+.db .ly{font-size:9px;margin-top:5px}.db .ly+.ly{margin-top:1px}
 .db .ic{width:23px;height:23px;border-radius:6px;background:#0f2a56;color:#ffc857;display:grid;place-items:center}
 .db .n{font-size:17px;font-weight:800;white-space:nowrap}.db .p{display:inline-block;border-radius:4px;padding:1px 5px;font-weight:700;font-size:9.5px;white-space:nowrap}
 .db .up{background:#d5f0e0;color:#0b6b40}.db .dn{background:#fbdcd5;color:#a3150c}.db .tu{color:#0b6b40}.db .td{color:#a3150c}.db .bar{height:5px;border-radius:3px;margin-top:2px}
@@ -176,9 +177,10 @@ function dashboard(d, rows, t) {
 <div class="bar" style="width:${a / max * 100}%;background:#1d5fb8"></div><div class="bar" style="width:${b / max * 100}%;background:#aab6c8"></div><div class="r" style="margin-top:3px"><span class="s">Last year</span><b>${val(b)}</b></div>`;
   }).join("") + "</div>";
   const share = (ic, title, color, key, mipro) => `<div class="bx"><div class="h" style="background:${color}">${icon(ic)}${title}</div>` + ["Daily", "MTD"].map((l, i) => {
-    const v = get(mipro ? "miproval" : key)[i], pc = S[i] ? v / S[i] * 100 : 0;
+    const v = get(mipro ? "miproval" : key)[i], old = get(mipro ? "miproval" : key)[i + 2], pc = S[i] ? v / S[i] * 100 : 0;
     return `${i ? "<hr>" : ""}<div class="sh"><div class="dg" style="background:conic-gradient(${color} ${pc}%,${color}26 0)"><i>${f(pc)}%</i></div><div><div class="s">${l}</div>
-<div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s"><b>${short(v)}</b></div>` : ""}</div></div>`;
+<div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s"><b>${short(v)}</b></div>` : ""}</div></div>
+<div class="r ly"><span class="s">Last year</span>${gpill(growth(v, old))}</div><div class="ly"><b>${old ? short(old) : "–"}</b>${mipro && get("miproqty")[i + 2] ? " · " + whole(get("miproqty")[i + 2]) + " polis" : ""}</div>`;
   }).join("") + "</div>";
   const cat = r => {
     const total = r[0] === "TOTAL STORE", ly = total ? S : get(r[0]), l1 = total ? S[2] : ly[2], l2 = total ? S[3] : ly[3];
