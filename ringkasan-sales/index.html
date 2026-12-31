@@ -6,17 +6,12 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mitra10 Pasar Baru</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--tx:#1a2230;--mu:#667085;--ln:#e4e7ec;--ok:#12805c;--bad:#c0362c}
-@media(prefers-color-scheme:dark){:root{--bg:#10141b;--card:#1a202b;--tx:#e8ecf3;--mu:#98a2b3;--ln:#2c3442;--ok:#4cc79a;--bad:#f07b70}}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:14px}
-h1{font-size:20px;margin:4px 0}.mu{color:var(--mu);font-size:12px}
-.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
-.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px}.v{font-size:21px;font-weight:700}
-.x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;white-space:nowrap;cursor:pointer}button.on{background:#1f4e78;color:#fff}
+body{margin:0;background:#e9eef5;color:#14213d;font:14px Archivo,system-ui,sans-serif}main{max-width:1050px;margin:auto}button{font:inherit;cursor:pointer}
+.ap{background:#0f2a56;color:#fff;padding:14px 16px 6px}.ap h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.3px}.ap .mu{color:#c9d6ec;font-size:12px;margin-top:2px}
+.ap .l{display:flex;justify-content:space-between;align-items:center;gap:10px}.ap .a{display:flex;gap:8px}.ap .a button{background:none;border:1px solid #5673a3;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:13px;white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}nav button,#sh button{border:0;background:#1f4379;color:#fff;border-radius:10px;min-height:42px;padding:0 15px;font-weight:600;white-space:nowrap}
+nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}button:focus-visible{outline:3px solid #ffc857;outline-offset:2px}#sheets{padding:4px 0 6px}#sheets p{margin:8px 0}
 .tab{display:none}.tab.on{display:block}
-.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
 .db{width:525px;margin:0 auto;background:#e9eef5;color:#14213d;font-family:Archivo,system-ui,sans-serif;font-size:10px;line-height:1.3;padding-bottom:20px;-webkit-text-size-adjust:none;text-size-adjust:none}
 .db *{box-sizing:border-box}.db svg{display:block;flex:none}.db .hd{background:#0f2a56;color:#fff;padding:21px 23px 0;height:204px}
 .db .hd b{font-size:30px;font-weight:800;letter-spacing:-.6px;display:block;line-height:1.2}.db .hd span{font-size:12px;color:#c9d6ec}
@@ -37,29 +32,36 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;bord
 .db tr:first-child{background:#0f2a56}.db th{background:#0f2a56;color:#fff;height:26px;font-size:9px;border:0}.db th:first-child,.db td:first-child{text-align:left;padding-left:9px;font-weight:600}
 .db td:nth-child(n+5){background:#f1f5fc}.db td:nth-child(2),.db td:nth-child(5){font-weight:700}.db td svg{display:inline-block;vertical-align:-3px;margin-right:5px;color:#1d5fb8}
 .db tr.tot td{background:#dce7f5;font-weight:800;height:33px;border:0}.db .ft{margin:14px 23px 0;font-size:9.5px;opacity:.75}
-#p-kpi{margin:0 -14px}
+.pg{font-size:12px}.pg .hd{padding:16px 16px 0;height:182px}.pg .top{margin:-108px 16px 0}.pg .hd b{font-size:27px}.pg h2{margin:18px 16px 9px;font-size:17px}.pg h2 small{font-size:11px}.pg .tri{margin:0 16px}.pg .big{font-size:25px}.pg .ft{margin:14px 16px 0;font-size:11px}
+.pg table{width:calc(100% - 32px);margin:0 16px;font-size:12px}.pg th{font-size:10.5px;height:30px}.pg th,.pg td{padding:0 6px}.pg td{height:34px}.pg td:first-child{white-space:normal;line-height:1.2}
+.pg table.w{font-size:10px}.pg table.w th{font-size:9px;white-space:normal;line-height:1.15}.pg table.w th,.pg table.w td{padding:0 3px}.pg table.w th:first-child,.pg table.w td:first-child{padding-left:8px}.pg .p{font-size:.95em}.pg table.w .p{padding:1px 3px}
+.pg table.z td:nth-child(n+2){background:none;font-weight:500}.pg table.z td:last-child{font-weight:800}.pg table.z tr:nth-child(odd) td{background:#f1f5fc}
+.pg .m{height:7px;border-radius:4px;background:#0f2a561f;overflow:hidden;margin:7px 0}.pg .m i{display:block;height:100%;border-radius:4px;background:#1d5fb8}.pg .y .m i{background:#0b6b40}
+.pg .rk .bx{text-align:center;overflow:hidden}.pg .rk .h{justify-content:center;font-size:16px;font-weight:800;padding:6px}.pg .rk b{display:block;line-height:1.2;min-height:29px}.pg .rk .n{margin-top:6px;font-size:14.5px}
+.pg .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px;align-items:end;text-align:center}.pg .tg div div{border-radius:10px;display:grid;place-items:center;font-size:21px;font-weight:800;margin:4px 0}
+.pg .nr{display:grid;grid-template-columns:1fr 1.3fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e1e6ee}.pg .nr:last-child{border:0}.pg .nr .g{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.pg .nr .g i{height:9px;border-radius:2px;background:#0f2a561f}.pg .nr .g i.f{background:#1d5fb8}
+.pg .bl{margin:0 16px}.pg .mo{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 10px}.pg .mo button{border:0;border-radius:8px;background:#fff;color:#14213d;min-height:34px;padding:0 11px;font-weight:600}.pg .mo button.on{background:#0f2a56;color:#fff}
+.pg #cp{border:0;border-radius:10px;background:#ffc857;color:#2b1a02;font-weight:800;min-height:44px;padding:0 18px;width:100%}.pg #wa{width:100%;font:inherit;line-height:1.5;color:#14213d;background:#f1f5fc;border:0;border-radius:10px;padding:12px;margin-top:10px;resize:vertical}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#1f4e79">
+<meta name="theme-color" content="#0f2a56">
 </head>
 <body>
 <main>
-<h1>Mitra10 Pasar Baru</h1>
-<div class="mu" id="st">Memuat data…</div>
-<button id="pasang" style="display:none;margin-bottom:8px">⬇ Pasang aplikasi</button>
-<button onclick="location.reload()" style="margin-bottom:8px">⟳ Refresh</button>
+<div class="ap"><div class="l"><div><h1>Mitra10 Pasar Baru</h1><div class="mu" id="st">Memuat data…</div></div>
+<div class="a"><button id="pasang" style="display:none">Pasang</button><button onclick="location.reload()">Refresh</button></div></div>
 <nav id="nav"></nav>
-<div class="c" id="sheets" style="display:none;margin-bottom:12px"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div>
+<div id="sheets" style="display:none"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div></div>
 <div class="tab" id="p-kpi"><div id="kpi"></div></div>
-<div class="tab" id="p-tb"><div class="c x" id="tb"></div></div>
-<div class="tab" id="p-tiebs"><div class="c x" id="tiebs"></div></div>
-<div class="tab" id="p-bln"><div class="c x" id="bln"></div></div>
-<div class="tab" id="p-hr"><div class="c x" id="hr" style="max-height:70vh;overflow:auto"></div></div>
-<div class="tab" id="p-slp"><div class="c x" id="slp"></div></div>
-<div class="tab" id="p-ins"><div class="c x" id="ins"></div></div>
-<div class="tab" id="p-wa"><div class="c"><button id="cp">Salin untuk WhatsApp</button> <span class="mu" id="cpm"></span><p><textarea id="wa" rows="18" readonly style="width:100%;box-sizing:border-box;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"></textarea></p></div></div>
+<div class="tab" id="p-tb"><div id="tb"></div></div>
+<div class="tab" id="p-tiebs"><div id="tiebs"></div></div>
+<div class="tab" id="p-bln"><div id="bln"></div></div>
+<div class="tab" id="p-hr"><div id="hr"></div></div>
+<div class="tab" id="p-slp"><div id="slp"></div></div>
+<div class="tab" id="p-ins"><div id="ins"></div></div>
+<div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="22" readonly aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -69,7 +71,6 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
-const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
 const PANELS = ["kpi", "tb", "tiebs", "bln", "hr", "slp", "ins", "wa"];
 const show = id => { PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id)); fit(); };
 const mark = (box, btn) => [...$(box).children].forEach(x => x.classList.toggle("on", x === btn));
@@ -77,7 +78,7 @@ function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
   b.onclick = () => { mark(box, b); click(); }; $(box).appendChild(b); return b;
 }
-[["Ringkasan", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["WhatsApp", "wa"], ["Semua Sheet", ""]]
+[["Dashboard", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["WhatsApp", "wa"], ["Semua Sheet", ""]]
   .forEach(([n, id]) => button("nav", n, () => { $("sheets").style.display = id ? "none" : "block"; mark("sh", null); show(id); }));
 [["Update Sales", "tb"], ["Insentif Protection", "ins"], ["Analisa TIEBS", "tiebs"], ["Copy WA", "wa"], ["Rekap Salper", "slp"], ["Bulanan", "bln"], ["Harian", "hr"], ["Input Aktual"], ["Budget"], ["Data Sales"], ["Data Sales LY"], ["Database Salper"], ["Rekap Data"], ["Dash Data"], ["Publik", "kpi"]]
   .forEach(([n, id]) => { const b = button("sh", id ? n : "🔒 " + n, () => show(id)); if (!id) { b.disabled = true; b.style.opacity = .5; b.style.cursor = "default"; } });
@@ -111,8 +112,33 @@ const ICON = {
 };
 const icon = (k, z = 13) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k] || ICON.MISCELLANEOUS}"/></svg>`;
 function fit() {
-  const b = document.querySelector && document.querySelector(".db");
-  if (b) b.style.zoom = Math.min(document.documentElement.clientWidth, 1050) / 525;
+  if (!document.querySelectorAll) return;
+  const w = Math.min(document.documentElement.clientWidth, 1050);
+  document.querySelectorAll(".db").forEach(b => {
+    const base = b.classList.contains("pg") && w < 700 ? 400 : 525;
+    b.style.width = base + "px"; b.style.zoom = w / base;
+  });
+}
+// ---- Komponen bersama untuk semua menu, selain Ringkasan
+const dec = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−");
+const jt = v => v === "" || v == null ? "–" : dec((/^[-(]/.test(v) ? -1 : 1) * Math.abs(num(String(v).replace(/[()-]/g, ""))) / 1e6);
+const rp = v => Math.abs(v) >= 1e9 ? "Rp " + dec(v / 1e9, 2) + " M" : Math.abs(v) >= 1e7 ? "Rp " + dec(v / 1e6, 1) + " jt" : "Rp " + Math.round(v).toLocaleString("id-ID");
+const pct = s => s ? esc(String(s).replace(".", ",").replace("-", "−")) : "–";
+const pill = s => s ? `<span class="p ${num(s) >= 100 ? "up" : "dn"}">${pct(s)}</span>` : "–";
+const nama = s => esc(String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and "));
+const page = (title, sub, top, body) => `<div class="db pg"><div class="hd"><b>${title}</b><span>${sub}</span></div><div class="top">${top}</div>${body}</div>`;
+const box = (title, big, sub, y, bar) => `<div class="bx ${y ? "y" : ""}"><b style="font-size:13px">${title}</b><div class="big">${big}</div>${bar == null ? "" : `<div class="m"><i style="width:${Math.max(0, Math.min(bar, 100))}%"></i></div>`}<div class="s">${sub}</div></div>`;
+const table = (heads, rows, cls = "", widths) => `<table class="${cls}">${widths ? "<colgroup>" + widths.map(w => `<col style="width:${w}%">`).join("") + "</colgroup>" : ""}<tr>${heads.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr class="${r.tot ? "tot" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const podium = a => `<div class="tri rk">${a.map((x, i) => `<div class="bx"><div class="h" style="background:${["#1d5fb8", "#b84a0c", "#0b7268"][i]}">${i + 1}</div><b>${x[0]}</b><div class="s">${x[1]}</div><div class="n">${x[2]}</div></div>`).join("")}</div>`;
+const kosong = '<p class="ft">Belum ada data.</p>';
+let bulan = "";
+function harian(all, sub, t) {
+  const m = r => r[0].slice(3), list = [...new Set(all.map(m))];
+  if (!list.includes(bulan)) bulan = m(all.filter(r => num(r[2])).pop() || all[0] || ["01-–"]);
+  $("hr").innerHTML = page("Sales Harian", sub, box("Sales Daily", rp(num(t[1])), "Budget " + rp(num(t[2])), 0) + box("Sales MTD", rp(num(t[4])), "Budget " + rp(num(t[5])), 1),
+    "<h2>Budget vs Aktual<small>Dalam Rp juta</small></h2><div class=\"mo\" id=\"mo\"></div>" +
+    (all.length ? table(["Tgl", "Budget", "Aktual", "ACH", "Budget MTD", "Aktual MTD", "ACH MTD", "Selisih"], all.filter(r => m(r) === bulan).map(r => [esc(r[0].slice(0, 6).replace("-", " ")), jt(r[1]), jt(r[2]), pill(r[3]), jt(r[4]), jt(r[5]), pill(r[6]), jt(r[7])]), "w z", [13, 11, 11.5, 13, 12.5, 12.5, 13.5, 13]) : kosong));
+  list.forEach(x => { const b = document.createElement("button"); b.textContent = x.replace("-", " "); if (x === bulan) b.className = "on"; b.onclick = () => { bulan = x; harian(all, sub, t); fit(); }; $("mo").appendChild(b); });
 }
 function dashboard(d, rows, t) {
   const D = {};
@@ -170,26 +196,40 @@ function draw(d) {
   $("kpi").innerHTML = dashboard(d, rows, t) || "Data dashboard belum terbit. Tunggu beberapa menit lalu refresh.";
   fit();
   const at = d.findIndex(r => r[0] === "TIEBS");
-  const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? esc(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
-  $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : "<table><tr><th>TIEBS</th><th>Harian</th><th>MTD</th></tr>" +
-    d.slice(at + 1, at + 5).map(r => `<tr><td>${esc(r[0])}</td><td>${val(r, r[1])}</td><td>${val(r, r[2])}</td></tr>`).join("") + "</table>";
+  const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? pct(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
+  const tgl = esc((d[1] || [])[1] || "–"), sub = "Mitra10 Pasar Baru, " + tgl;
+  const info = { Traffic: ["people", "Jumlah pengunjung"], Invoice: ["receipt", "Jumlah transaksi"], "Effective Traffic": ["tag", "Invoice dibanding traffic"], "Basket Size": ["basket", "Sales per invoice"] };
+  $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : page("Analisa TIEBS", sub, d.slice(at + 1, at + 5).map(r => { const x = info[r[0]] || ["tag", ""];
+    return `<div class="bx"><div class="sh"><span class="ic">${icon(x[0])}</span><div><b style="font-size:13px">${esc(r[0])}</b><div class="s" style="font-size:10.5px">${x[1]}</div></div></div><hr><div class="s">Daily</div><div class="n" style="font-size:21px">${val(r, r[1])}</div><hr><div class="s">MTD</div><div class="n" style="font-size:21px">${val(r, r[2])}</div></div>`; }).join(""),
+    '<p class="ft">Tanda – berarti datanya belum diisi di Google Sheets.</p>');
   const block = (c, n) => d.slice(2).map(r => r.slice(c, c + n)).filter(r => r[0]);
-  const tbl = (h, r) => r.length ? "<table><tr>" + h.map(x => `<th>${x}</th>`).join("") + "</tr>" + r.map(x => "<tr>" + x.map(y => `<td>${y}</td>`).join("") + "</tr>").join("") + "</table>" : "Belum ada data.";
-  const n = v => v ? id(v) : "–", sg = v => !v ? "–" : (/^[-(]/.test(v) ? "-" : "") + Math.round(Math.abs(num(v.replace(/[()-]/g, "")))).toLocaleString("id-ID");
-  $("bln").innerHTML = tbl(["Bulan", "Budget", "Aktual", "ACH"], block(12, 4).map(r => [esc(r[0]), n(r[1]), n(r[2]), ach(r[3])]));
-  $("hr").innerHTML = tbl(["Tanggal", "Budget", "Aktual", "ACH", "Budget MTD", "Aktual MTD", "ACH MTD", "Selisih MTD"], block(17, 8).map(r => [esc(r[0]), n(r[1]), n(r[2]), ach(r[3]), n(r[4]), n(r[5]), ach(r[6]), sg(r[7])]));
-  $("slp").innerHTML = tbl(["Salesperson", "Peringkat", "Harian", "MTD"], block(26, 3).map((r, i) => [esc(r[0]), i + 1, n(r[1]), n(r[2])]));
-  const ins = block(30, 5);
-  $("ins").innerHTML = `<p><b>Total ${id(ins.reduce((a, r) => a + num(r[1]), 0))} polis · insentif Rp ${id(ins.reduce((a, r) => a + num(r[4]), 0))}</b></p>` +
-    tbl(["Nama", "Polis", "Value", "%", "Insentif"], ins.map(r => [esc(r[0]), n(r[1]), n(r[2]), esc(r[3] || "–"), id(r[4])]));
+  const bl = block(12, 4), sum = (a, i) => a.reduce((x, r) => x + num(r[i]), 0), jb = sum(bl, 1), ja = sum(bl, 2);
+  $("bln").innerHTML = page("Sales Bulanan", sub, box("Aktual tahun ini", rp(ja), dec(jb ? ja / jb * 100 : 0) + "% dari budget setahun", 1, jb ? ja / jb * 100 : 0) + box("Budget setahun", rp(jb), bl.length + " bulan", 0),
+    "<h2>Per Bulan<small>Dalam Rp juta</small></h2>" + (bl.length ? table(["Bulan", "Budget", "Aktual", "ACH"], bl.map(r => [esc(r[0]), jt(r[1]), num(r[2]) ? jt(r[2]) : "–", pill(r[3])]), "z") : kosong));
+  harian(block(17, 8), sub, t);
+  const sl = block(26, 3);
+  $("slp").innerHTML = page("Salesperson", sub, box("Sales MTD", rp(sum(sl, 2)), "Total semua salesperson", 1) + box("Sales Daily", rp(sum(sl, 1)), sl.length + " salesperson", 0),
+    sl.length ? "<h2>Tiga Tertinggi MTD</h2>" + podium(sl.slice(0, 3).map(r => [nama(r[0]), "Daily " + rp(num(r[1])), rp(num(r[2]))])) + "<h2>Peringkat<small>Dalam Rp juta</small></h2>" +
+      table(["Salesperson", "Peringkat", "Daily", "MTD"], sl.map((r, i) => [nama(r[0]), i + 1, jt(r[1]), jt(r[2])]), "z", [46, 18, 18, 18]) : kosong);
+  const ins = block(30, 5), dapat = ins.filter(r => num(r[4]) > 0).sort((a, b) => num(b[4]) - num(a[4])), belum = ins.filter(r => !num(r[4]));
+  const tier = (p, r, hh, bg, c) => `<div>${ins.filter(x => num(x[3]) === p).length} orang<div style="height:${hh}px;background:${bg};color:${c}">${p}%</div><b>${r}</b></div>`;
+  $("ins").innerHTML = page("Insentif Mipro", "Mitra10 Protection Pasar Baru, " + tgl.slice(3), box("Total Insentif", rp(sum(ins, 4)), "Value " + rp(sum(ins, 2)) + " excl. tax", 1) + box("Polis Terjual", id(sum(ins, 1)), dapat.length + " dari " + ins.length + " orang berhak", 0),
+    ins.length ? (dapat.length ? "<h2>Insentif Tertinggi</h2>" + podium(dapat.slice(0, 3).map(r => [nama(r[0]), id(r[1]) + " polis, " + pct(r[3]), rp(num(r[4]))])) : "") +
+      '<h2>Tangga Insentif<small>Persen dari value excl. tax</small></h2><div class="tg">' + tier(0, "1–9 polis", 34, "#cfd8e6", "#14213d") + tier(10, "10–29 polis", 48, "#1d5fb8", "#fff") + tier(15, "30–49 polis", 64, "#0f2a56", "#fff") + tier(20, "50+ polis", 82, "#ffc857", "#2b1a02") + "</div>" +
+      (belum.length ? '<h2>Selangkah Lagi<small>Target pertama: 10 polis</small></h2><div class="bx bl">' + belum.slice(0, 5).map(r => `<div class="nr"><b>${nama(r[0])}</b><span class="g">${Array.from({ length: 10 }, (_, i) => `<i class="${i < num(r[1]) ? "f" : ""}"></i>`).join("")}</span><span>kurang <b>${Math.max(0, 10 - num(r[1]))}</b></span></div>`).join("") + "</div>" : "") +
+      "<h2>Semua Nama<small>Value dan insentif dalam Rp</small></h2>" + table(["Nama", "Polis", "Value", "%", "Insentif"], [...dapat, ...belum].map(r => [nama(r[0]), id(r[1]), id(r[2]), pct(r[3]), num(r[4]) ? id(r[4]) : "–"]), "z", [40, 12, 19, 11, 18]) : kosong);
   const tv = i => (at < 0 ? [] : d[at + i] || []);
   const part = (h, c) => ["*" + h + "*", "Sales: Rp " + id(t[c]), "Budget: Rp " + id(t[c + 1]), "ACH: " + (t[c + 2] || "-"),
     ...[1, 2, 3, 4].map(i => (tv(i)[0] || "") + ": " + val(tv(i), tv(i)[h === "MTD" ? 2 : 1]))].join("\n");
   $("wa").value = "*LAPORAN SALES HARIAN - MITRA10 PASAR BARU*\nTanggal: " + ((d[1] || [])[1] || "-") + "\n\n" + part("HARIAN", 1) + "\n\n" + part("MTD", 4) +
     "\n\n*KONTRIBUSI MTD*\nSales Project: " + (t[7] || "-") + "\nPrivate Brand: " + (t[8] || "-");
-  const head = ["Kategori","Harian","Budget","ACH","MTD","Budget MTD","ACH MTD","Project","Private Brand","Receipt","Rata-rata"];
-  $("tb").innerHTML = "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
-    rows.map(r => "<tr>" + [esc(r[0]), id(r[1]), id(r[2]), ach(r[3]), id(r[4]), id(r[5]), ach(r[6]), esc(r[7] || "–"), esc(r[8] || "–"), id(r[9]), id(r[10])].map(x => `<td>${x}</td>`).join("") + "</tr>").join("") + "</table>";
+  $("wad").textContent = "Mitra10 Pasar Baru, " + ((d[1] || [])[1] || "–");
+  const nk = r => r[0] === "TOTAL STORE" ? "Total Store" : `<span style="display:flex;align-items:center">${icon(r[0], 13)}<span>${nama(r[0])}</span></span>`;
+  const isi = (r, c) => Object.assign(c, { tot: r[0] === "TOTAL STORE" });
+  $("tb").innerHTML = page("Sales per Category", sub, box("Sales Daily", rp(num(t[1])), "ACH " + pill(t[3]), 0) + box("Sales MTD", rp(num(t[4])), "ACH " + pill(t[6]), 1),
+    "<h2>Sales vs Budget<small>Dalam Rp juta</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), jt(r[1]), jt(r[2]), pill(r[3]), jt(r[4]), jt(r[5]), pill(r[6])])), "w", [27, 11.5, 10.5, 14, 12, 11, 14]) +
+    "<h2>Kontribusi dan Receipt MTD</h2>" + table(["Category", "Project", "PB", "Receipt", "Rata-rata (Rp)"], rows.map(r => isi(r, [nk(r), pct(r[7]), pct(r[8]), id(r[9]), id(r[10])])), "z", [36, 15, 14, 14, 21]));
+  fit();
   $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
 }
 async function load() {

@@ -1,2 +1,2 @@
-{"name":"Mitra10 Pasar Baru","short_name":"Mitra10 PSB","start_url":"./","scope":"./","display":"standalone","background_color":"#1f4e79","theme_color":"#1f4e79",
+{"name":"Mitra10 Pasar Baru","short_name":"Mitra10 PSB","start_url":"./","scope":"./","display":"standalone","background_color":"#0f2a56","theme_color":"#0f2a56",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
