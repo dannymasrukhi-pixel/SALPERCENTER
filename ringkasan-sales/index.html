@@ -27,6 +27,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;bord
 <h1>Mitra10 Pasar Baru</h1>
 <div class="mu" id="st">Memuat data…</div>
 <button id="pasang" style="display:none;margin-bottom:8px">⬇ Pasang aplikasi</button>
+<button onclick="location.reload()" style="margin-bottom:8px">⟳ Refresh</button>
 <nav id="nav"></nav>
 <div class="c" id="sheets" style="display:none;margin-bottom:12px"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div>
 <div class="tab" id="p-kpi"><div class="k" id="kpi"></div></div>
@@ -117,7 +118,8 @@ async function load() {
     draw(parse(await r.text()));
   } catch (e) { $("st").textContent = "Gagal memuat data. Coba muat ulang halaman."; }
 }
-load(); setInterval(load, 300000);
+load(); setInterval(load, 60000);
+if (typeof addEventListener === "function") addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 if (typeof navigator !== "undefined" && navigator.serviceWorker) navigator.serviceWorker.register("sw.js");
 if (typeof addEventListener === "function") addEventListener("beforeinstallprompt", e => {
   e.preventDefault(); $("pasang").style.display = "";
