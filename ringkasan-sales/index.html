@@ -72,7 +72,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 <div class="tab" id="p-slp"><div id="slp"></div></div>
 <div class="tab" id="p-ins"><div id="ins"></div></div>
 <div class="tab" id="p-wa"><div class="db pg"><div class="hd"><b>Laporan WhatsApp</b><span id="wad">Mitra10 Pasar Baru</span></div><div class="top" style="grid-template-columns:1fr"><div class="bx"><button id="cp">Salin untuk WhatsApp</button> <span id="cpm" role="status"></span><textarea id="wa" rows="30" aria-label="Teks laporan WhatsApp"></textarea></div></div></div></div>
-<div id="unduh"><button id="png">Download PNG</button><button id="kirim">Share gambar</button><p id="pngm"></p></div>
+<div id="unduh"><button id="kirim">Share gambar</button><p id="pngm"></p></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -108,45 +108,66 @@ $("bagi").onclick = async () => {
   } catch (e) { if (e.name !== "AbortError") alert("Tidak bisa membagikan dari perangkat ini."); }
 };
 // Simpan tampilan menu yang sedang dibuka sebagai gambar PNG
-let siap = null;
+let siap = null; // gambar yang sudah jadi, menunggu ketukan kedua
 async function gambar() {
   if (!window.htmlToImage) await new Promise((ok, gagal) => {
     const s = document.createElement("script"); s.src = "html-to-image.js"; s.onload = ok; s.onerror = gagal; document.head.appendChild(s);
   });
   const el = document.querySelector(".tab.on .db");
-  el.style.zoom = 1;
+  // Selalu pakai susunan HP (satu kolom), lalu dipotong per bagian supaya WhatsApp tidak mengecilkannya
+  el.classList.remove("desk"); el.style.zoom = 1;
+  if (!el.classList.contains("pg")) el.style.width = "525px";
   try {
-    const blob = await htmlToImage.toBlob(el, { pixelRatio: Math.max(2, 1080 / el.offsetWidth), backgroundColor: "#e9eef5", style: { margin: "0", zoom: "1" } });
-    if (!blob) throw new Error("kosong");
+    const lebar = el.offsetWidth, rasio = 1080 / lebar;
+    const atas = el.getBoundingClientRect().top;
+    const batas = q => [...el.querySelectorAll(q)].map(x => Math.round((x.getBoundingClientRect().top - atas - 6) * rasio));
+    const judul = batas("h2"), baris = batas("tr");
+    const kanvas = await htmlToImage.toCanvas(el, { pixelRatio: rasio, backgroundColor: "#e9eef5", style: { margin: "0", zoom: "1", width: lebar + "px" } });
+    const skala = kanvas.width / 1080, MAKS = 1600, tinggi = kanvas.height / skala;
+    const potong = [0];
+    while (tinggi - potong[potong.length - 1] > MAKS) {
+      const awal = potong[potong.length - 1], muat = a => a.filter(y => y > awal + MAKS * 0.4 && y <= awal + MAKS);
+      const pilih = muat(judul).length ? muat(judul) : muat(baris);
+      potong.push(pilih.length ? Math.max(...pilih) : awal + MAKS);
+    }
+    potong.push(tinggi);
     const menu = (document.querySelector("#nav button.on") || {}).textContent || "Dashboard";
-    const tanggal = new Date().toLocaleDateString("sv-SE");
-    return new File([blob], `Mitra10-PSB-${menu}-${tanggal}.png`, { type: "image/png" });
-  } finally { fit(); }
+    const tanggal = new Date().toLocaleDateString("sv-SE"), banyak = potong.length - 1;
+    const files = [];
+    for (let i = 0; i < banyak; i++) {
+      const c = document.createElement("canvas"), y = Math.round(potong[i] * skala), h = Math.round(potong[i + 1] * skala) - y;
+      c.width = kanvas.width; c.height = h;
+      c.getContext("2d").drawImage(kanvas, 0, y, c.width, h, 0, 0, c.width, h);
+      const blob = await new Promise(ok => c.toBlob(ok, "image/png"));
+      if (!blob) throw new Error("kosong");
+      files.push(new File([blob], `Mitra10-PSB-${menu}-${tanggal}-${i + 1}.png`, { type: "image/png" }));
+    }
+    return files;
+  } finally { el.style.width = ""; fit(); }
 }
 function unduh(file) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-async function proses(kirim) {
-  const tombol = [$("png"), $("kirim")], pesan = t => $("pngm").textContent = t;
-  tombol.forEach(b => b.disabled = true); pesan("Menyiapkan gambar…");
+async function proses() {
+  const tombol = $("kirim"), pesan = t => $("pngm").textContent = t;
+  tombol.disabled = true; pesan("Menyiapkan gambar…");
   try {
-    const file = kirim && siap ? siap : await gambar();
+    const files = siap || await gambar();
     siap = null;
-    if (kirim && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); pesan(""); }
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); pesan(""); }
       catch (e) {
-        if (e.name === "NotAllowedError") { siap = file; pesan("Gambar siap. Ketuk Share gambar sekali lagi."); }
+        if (e.name === "NotAllowedError") { siap = files; pesan("Gambar siap. Ketuk Share gambar sekali lagi."); }
         else if (e.name === "AbortError") pesan("");
         else throw e;
       }
-    } else { unduh(file); pesan(kirim ? "Perangkat ini tidak bisa share langsung, gambarnya diunduh." : "Gambar diunduh. Cek folder Download atau Galeri."); }
+    } else { files.forEach(unduh); pesan("Perangkat ini tidak bisa share langsung, gambarnya diunduh."); }
   } catch (e) { pesan("Gagal membuat gambar. Muat ulang halaman lalu coba lagi."); }
-  tombol.forEach(b => b.disabled = false);
+  tombol.disabled = false;
 }
-if ($("png")) {
-  $("png").onclick = () => proses(false);
-  $("kirim").onclick = () => proses(true);
+if ($("kirim")) {
+  $("kirim").onclick = proses;
   $("nav").addEventListener && $("nav").addEventListener("click", () => { siap = null; $("pngm").textContent = ""; });
 }
 function parse(t) {
