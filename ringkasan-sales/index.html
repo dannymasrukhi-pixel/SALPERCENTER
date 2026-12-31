@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mitra10 Pasar Baru</title>
 <style>
-body{margin:0;background:#e9eef5;color:#14213d;font:14px Archivo,system-ui,sans-serif}main{max-width:1050px;margin:auto}button{font:inherit;cursor:pointer}
+body{margin:0;background:#e9eef5;color:#14213d;font:14px Archivo,system-ui,sans-serif}main{max-width:1575px;margin:auto}button{font:inherit;cursor:pointer}
 .ap{background:#0f2a56;color:#fff;padding:14px 16px 6px}.ap h1{font-size:18px;font-weight:800;margin:0;letter-spacing:-.3px}.ap .mu{color:#c9d6ec;font-size:12px;margin-top:2px}
 .ap .l{display:flex;justify-content:space-between;align-items:center;gap:10px}.ap .a{display:flex;gap:8px}.ap .a button{background:none;border:1px solid #5673a3;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;font-size:13px;white-space:nowrap}
 nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}nav button,#sh button{border:0;background:#1f4379;color:#fff;border-radius:10px;min-height:42px;padding:0 15px;font-weight:600;white-space:nowrap}
@@ -48,6 +48,8 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .pg .nr{display:grid;grid-template-columns:1fr 1.3fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #e1e6ee}.pg .nr:last-child{border:0}.pg .nr .g{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.pg .nr .g i{height:9px;border-radius:2px;background:#0f2a561f}.pg .nr .g i.f{background:#1d5fb8}
 .pg .bl{margin:0 16px}.pg .mo{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 10px}.pg .mo button{border:0;border-radius:8px;background:#fff;color:#14213d;min-height:34px;padding:0 11px;font-weight:600}.pg .mo button.on{background:#0f2a56;color:#fff}
 .pg #cp{border:0;border-radius:10px;background:#ffc857;color:#2b1a02;font-weight:800;min-height:44px;padding:0 18px;width:100%}.pg #wa{width:100%;font:inherit;line-height:1.5;color:#14213d;background:#f1f5fc;border:0;border-radius:10px;padding:12px;margin-top:10px;resize:vertical}
+.db.desk:not(.pg){display:grid;grid-template-columns:525px 525px;align-content:start}.db.desk:not(.pg)>.hd{grid-column:1/-1}
+.db.desk .kanan{margin-top:-118px}.db.desk .kanan h2{color:#fff;margin-top:0;height:31px;align-items:center}.db.desk .kanan table{box-shadow:0 8px 18px #0f2a5630}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
@@ -129,9 +131,13 @@ const ICON = {
 const icon = (k, z = 13) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k] || ICON.MISCELLANEOUS}"/></svg>`;
 function fit() {
   if (!document.querySelectorAll) return;
-  const w = Math.min(document.documentElement.clientWidth, 1050);
+  const layar = document.documentElement.clientWidth, desk = layar >= 900;
   document.querySelectorAll(".db").forEach(b => {
-    const base = b.classList.contains("pg") && w < 700 ? 400 : 525;
+    const pg = b.classList.contains("pg");
+    // Laptop: dashboard dua kolom, menu lain dibuat lebih lebar
+    const base = desk ? (pg ? 820 : 1050) : pg && layar < 700 ? 400 : 525;
+    const w = desk ? Math.min(layar, pg ? 1230 : 1575) : Math.min(layar, 1050);
+    b.classList.toggle("desk", desk);
     b.style.width = base + "px"; b.style.zoom = w / base;
   });
 }
@@ -215,12 +221,12 @@ function dashboard(d, rows, t) {
       (t2 ? `<tr class="tot"><td class="k" colspan="2">Total Store</td>${angka(num(t2[1]), num(t2[2]), S[2], num(t2[4]), num(t2[5]), S[3])}</tr>` : "") + "</table>";
   };
   return `<div class="db"><div class="hd"><b>Dashboard Sales</b><span>Mitra10 Pasar Baru, ${esc(dd)} ${esc(long)} ${esc(yy)}</span></div>
-<div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
+<div class="kiri"><div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
 <h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
 <div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
-<h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
-<p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
+</div><div class="kanan"><h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
+<p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
 function laporan(d, rows, t) {
