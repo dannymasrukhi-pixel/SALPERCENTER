@@ -24,13 +24,15 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;bord
 <h1>Ringkasan Sales Pasar Baru</h1>
 <div class="mu" id="st">Memuat data…</div>
 <nav id="nav"></nav>
-<div class="tab"><div class="k" id="kpi"></div></div>
-<div class="tab"><div class="c x" id="tb"></div></div>
-<div class="tab"><div class="c x" id="tiebs"></div></div>
-<div class="tab"><div class="c x" id="bln"></div></div>
-<div class="tab"><div class="c x" id="hr" style="max-height:70vh;overflow:auto"></div></div>
-<div class="tab"><div class="c x" id="slp"></div></div>
-<div class="tab"><div class="c x" id="ins"></div></div>
+<div class="c" id="sheets" style="display:none;margin-bottom:12px"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div>
+<div class="tab" id="p-kpi"><div class="k" id="kpi"></div></div>
+<div class="tab" id="p-tb"><div class="c x" id="tb"></div></div>
+<div class="tab" id="p-tiebs"><div class="c x" id="tiebs"></div></div>
+<div class="tab" id="p-bln"><div class="c x" id="bln"></div></div>
+<div class="tab" id="p-hr"><div class="c x" id="hr" style="max-height:70vh;overflow:auto"></div></div>
+<div class="tab" id="p-slp"><div class="c x" id="slp"></div></div>
+<div class="tab" id="p-ins"><div class="c x" id="ins"></div></div>
+<div class="tab" id="p-wa"><div class="c"><button id="cp">Salin untuk WhatsApp</button> <span class="mu" id="cpm"></span><p><textarea id="wa" rows="18" readonly style="width:100%;box-sizing:border-box;font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"></textarea></p></div></div>
 </main>
 <script>
 // Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
@@ -41,13 +43,22 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0)
 const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
 const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
-const tabs = [...document.querySelectorAll(".tab")];
-["Ringkasan", "Update Sales per Kategori", "TIEBS", "Bulanan", "Harian", "Rekap Salper", "Insentif Protection"].forEach((n, i) => {
-  const b = document.createElement("button"); b.textContent = n;
-  b.onclick = () => [...$("nav").children].forEach((x, j) => { x.classList.toggle("on", i === j); tabs[j].classList.toggle("on", i === j); });
-  $("nav").appendChild(b);
-});
+const PANELS = ["kpi", "tb", "tiebs", "bln", "hr", "slp", "ins", "wa"];
+const show = id => PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id));
+const mark = (box, btn) => [...$(box).children].forEach(x => x.classList.toggle("on", x === btn));
+function button(box, label, click) {
+  const b = document.createElement("button"); b.textContent = label;
+  b.onclick = () => { mark(box, b); click(); }; $(box).appendChild(b); return b;
+}
+[["Ringkasan", "kpi"], ["Kategori", "tb"], ["Salesperson", "slp"], ["Insentif", "ins"], ["TIEBS", "tiebs"], ["WhatsApp", "wa"], ["Semua Sheet", ""]]
+  .forEach(([n, id]) => button("nav", n, () => { $("sheets").style.display = id ? "none" : "block"; mark("sh", null); show(id); }));
+[["Update Sales", "tb"], ["Insentif Protection", "ins"], ["Analisa TIEBS", "tiebs"], ["Copy WA", "wa"], ["Rekap Salper", "slp"], ["Bulanan", "bln"], ["Harian", "hr"], ["Input Aktual"], ["Budget"], ["Data Sales"], ["Data Sales LY"], ["Database Salper"], ["Rekap Data"], ["Dash Data"], ["Publik", "kpi"]]
+  .forEach(([n, id]) => { const b = button("sh", id ? n : "🔒 " + n, () => show(id)); if (!id) { b.disabled = true; b.style.opacity = .5; b.style.cursor = "default"; } });
 $("nav").children[0].click();
+$("cp").onclick = async () => {
+  try { await navigator.clipboard.writeText($("wa").value); $("cpm").textContent = "Tersalin."; }
+  catch (e) { $("wa").select(); $("cpm").textContent = document.execCommand("copy") ? "Tersalin." : "Tekan lama teks lalu pilih Salin."; }
+};
 function parse(t) {
   const rows = []; let row = [], v = "", q = false;
   for (let i = 0; i < t.length; i++) {
@@ -84,6 +95,11 @@ function draw(d) {
   const ins = block(30, 5);
   $("ins").innerHTML = `<p><b>Total ${id(ins.reduce((a, r) => a + num(r[1]), 0))} polis · insentif Rp ${id(ins.reduce((a, r) => a + num(r[4]), 0))}</b></p>` +
     tbl(["Nama", "Polis", "Value", "%", "Insentif"], ins.map(r => [esc(r[0]), n(r[1]), n(r[2]), esc(r[3] || "–"), id(r[4])]));
+  const tv = i => (at < 0 ? [] : d[at + i] || []);
+  const part = (h, c) => ["*" + h + "*", "Sales: Rp " + id(t[c]), "Budget: Rp " + id(t[c + 1]), "ACH: " + (t[c + 2] || "-"),
+    ...[1, 2, 3, 4].map(i => (tv(i)[0] || "") + ": " + val(tv(i), tv(i)[h === "MTD" ? 2 : 1]))].join("\n");
+  $("wa").value = "*LAPORAN SALES HARIAN - MITRA10 PASAR BARU*\nTanggal: " + ((d[1] || [])[1] || "-") + "\n\n" + part("HARIAN", 1) + "\n\n" + part("MTD", 4) +
+    "\n\n*KONTRIBUSI MTD*\nSales Project: " + (t[7] || "-") + "\nPrivate Brand: " + (t[8] || "-");
   const head = ["Kategori","Harian","Budget","ACH","MTD","Budget MTD","ACH MTD","Project","Private Brand","Receipt","Rata-rata"];
   $("tb").innerHTML = "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
     rows.map(r => "<tr>" + [esc(r[0]), id(r[1]), id(r[2]), ach(r[3]), id(r[4]), id(r[5]), ach(r[6]), esc(r[7] || "–"), esc(r[8] || "–"), id(r[9]), id(r[10])].map(x => `<td>${x}</td>`).join("") + "</tr>").join("") + "</table>";
