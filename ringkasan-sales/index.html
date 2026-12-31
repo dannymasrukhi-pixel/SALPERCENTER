@@ -51,16 +51,19 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .db.desk:not(.pg){display:grid;grid-template-columns:525px 525px;align-content:start}.db.desk:not(.pg)>.hd{grid-column:1/-1}
 .db.desk .kanan{margin-top:-118px}.db.desk .kanan h2:first-child{color:#fff;margin-top:0;height:31px;align-items:center}.db.desk .kanan table{box-shadow:0 8px 18px #0f2a5630}
 .db table.tk td:nth-child(n+2){background:none;font-weight:500}.db table.tk td:nth-child(2),.db table.tk td:nth-child(5){font-weight:800}.db table.tk .tu{color:#0b6b40;font-weight:700}.db table.tk .td{color:#a3150c;font-weight:700}.db table.tk tr:nth-child(odd) td{background:#f1f5fc}.db table.tk tr.tot td{background:#dce7f5;font-weight:800}
+#masuk{display:none;position:fixed;inset:0;z-index:99;background:#0f2a56;align-items:center;justify-content:center;padding:20px}body.kunci #masuk{display:flex}body.kunci main{display:none}
+#masuk .kartu{background:#fff;color:#14213d;border-radius:16px;padding:24px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}#masuk h2{margin:0;font-size:20px;color:#14213d}#masuk input{font:inherit;font-size:17px;padding:12px;border:1px solid #c7d1e2;border-radius:10px;background:#fff;color:#14213d}#masuk button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1d5fb8;color:#fff;cursor:pointer}#masuk p{margin:0;font-size:13px;color:#a3150c;min-height:1em}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0f2a56">
 </head>
-<body>
+<body class="kunci">
+<form id="masuk"><div class="kartu"><h2>Mitra10 Pasar Baru</h2><label for="idm">Masukkan ID Salper</label><input id="idm" autocomplete="username" autocapitalize="characters" placeholder="S10006-0000000000"><button type="submit">Masuk</button><p id="pesan">Memuat daftar ID…</p></div></form>
 <main>
 <div class="ap"><div class="l"><div><h1>Mitra10 Pasar Baru</h1><div class="mu" id="st">Memuat data…</div></div>
-<div class="a"><button id="pasang" style="display:none">Pasang</button><button id="bagi">Share</button><button onclick="location.reload()">Refresh</button></div></div>
+<div class="a"><button id="pasang" style="display:none">Pasang</button><button id="bagi">Share</button><button onclick="location.reload()">Refresh</button><button id="keluar">Keluar</button></div></div>
 <nav id="nav"></nav>
 <div id="sheets" style="display:none"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div></div>
 <div class="tab" id="p-kpi"><div id="kpi"></div></div>
@@ -378,13 +381,38 @@ function draw(d) {
   fit();
   $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
 }
+// Login sederhana: hanya ID yang ada di sheet Database Salper yang bisa membuka tampilan
+let akses = null;
+const sandi = s => "u" + [...s.toUpperCase().replace(/\s/g, "")].reduce((h, c) => (h * 131 + c.charCodeAt(0)) % 1000000007, 7);
+const simpan = v => { try { v ? localStorage.setItem("m10id", v) : localStorage.removeItem("m10id"); } catch (e) {} };
+const ingat = () => { try { return localStorage.getItem("m10id"); } catch (e) { return null; } };
+const kunci = v => { document.body.classList.toggle("kunci", v); if (!v) fit(); };
+function cekAkses(d) {
+  if (!document.body) return;
+  akses = new Set(d.slice(1).map(r => r[41]).filter(Boolean));
+  if (!akses.size) { $("pesan").textContent = "Daftar ID belum terbit. Coba beberapa menit lagi."; return; }
+  if ($("pesan").textContent.startsWith("Memuat") || $("pesan").textContent.startsWith("Daftar")) $("pesan").textContent = "";
+  kunci(!akses.has(ingat()));
+}
+if ($("masuk")) {
+  $("masuk").onsubmit = e => {
+    e.preventDefault();
+    const h = sandi($("idm").value);
+    if (!akses || !akses.size) return;
+    if (!akses.has(h)) { $("pesan").textContent = "ID tidak terdaftar. Ketik lengkap, contoh S10006-0000000000."; return; }
+    simpan(h); $("idm").value = ""; $("pesan").textContent = ""; kunci(false);
+  };
+  $("keluar").onclick = () => { simpan(null); kunci(true); };
+}
 async function load() {
   if (!CSV_URL) { $("st").textContent = "Belum dihubungkan ke data."; return; }
   try {
     const r = await fetch(CSV_URL, { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    draw(parse(await r.text()));
-  } catch (e) { $("st").textContent = "Gagal memuat data. Coba muat ulang halaman."; }
+    const d = parse(await r.text());
+    cekAkses(d);
+    draw(d);
+  } catch (e) { $("st").textContent = "Gagal memuat data. Coba muat ulang halaman."; if ($("pesan") && !akses) $("pesan").textContent = "Gagal memuat data. Cek internet lalu muat ulang."; }
 }
 load(); setInterval(load, 60000);
 if (typeof addEventListener === "function") addEventListener("resize", fit);
