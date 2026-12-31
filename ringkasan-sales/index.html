@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ringkasan Sales Pasar Baru</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#1a2230;--mu:#667085;--ln:#e4e7ec;--ok:#12805c;--bad:#c0362c}
+@media(prefers-color-scheme:dark){:root{--bg:#10141b;--card:#1a202b;--tx:#e8ecf3;--mu:#98a2b3;--ln:#2c3442;--ok:#4cc79a;--bad:#f07b70}}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:20px;margin:4px 0}.mu{color:var(--mu);font-size:12px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px}.v{font-size:21px;font-weight:700}
+.x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Ringkasan Sales Pasar Baru</h1>
+<div class="mu" id="st">Memuat data…</div>
+<div class="k" id="kpi"></div>
+<div class="c x" id="tb"></div>
+</main>
+<script>
+// Tempel link CSV dari "Publish to web" (sheet Publik) di antara tanda kutip:
+const CSV_URL = "";
+
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
+const id = s => Math.round(num(s)).toLocaleString("id-ID");
+const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
+function parse(t) {
+  const rows = []; let row = [], v = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(v); v = ""; }
+    else if (c === "\n") { row.push(v); rows.push(row); row = []; v = ""; }
+    else if (c !== "\r") v += c;
+  }
+  row.push(v); rows.push(row); return rows;
+}
+function draw(d) {
+  const rows = d.slice(4).filter(r => r[0]), t = rows.find(r => r[0] === "TOTAL STORE");
+  if (!t) throw new Error("format");
+  const card = (l, v, s) => `<div class="c"><div class="mu">${l}</div><div class="v">${v}</div><div class="mu">${s}</div></div>`;
+  $("kpi").innerHTML =
+    card("Sales harian", "Rp " + id(t[1]), "ACH " + ach(t[3])) +
+    card("Sales MTD", "Rp " + id(t[4]), "ACH " + ach(t[6])) +
+    card("Sales Project MTD", esc(t[7] || "–"), "kontribusi") +
+    card("Private Brand MTD", esc(t[8] || "–"), "kontribusi") +
+    card("Receipt MTD", id(t[9]), "") +
+    card("Rata-rata transaksi MTD", "Rp " + id(t[10]), "");
+  const head = ["Kategori","Harian","Budget","ACH","MTD","Budget MTD","ACH MTD","Project","Private Brand","Receipt","Rata-rata"];
+  $("tb").innerHTML = "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    rows.map(r => "<tr>" + [esc(r[0]), id(r[1]), id(r[2]), ach(r[3]), id(r[4]), id(r[5]), ach(r[6]), esc(r[7] || "–"), esc(r[8] || "–"), id(r[9]), id(r[10])].map(x => `<td>${x}</td>`).join("") + "</tr>").join("") + "</table>";
+  $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
+}
+async function load() {
+  if (!CSV_URL) { $("st").textContent = "Belum dihubungkan ke data."; return; }
+  try {
+    const r = await fetch(CSV_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    draw(parse(await r.text()));
+  } catch (e) { $("st").textContent = "Gagal memuat data. Coba muat ulang halaman."; }
+}
+load(); setInterval(load, 300000);
+</script>
+</body>
+</html>
