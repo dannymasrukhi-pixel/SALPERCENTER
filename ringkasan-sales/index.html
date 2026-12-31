@@ -17,6 +17,17 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-s
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;white-space:nowrap;cursor:pointer}button.on{background:#1f4e78;color:#fff}
 .tab{display:none}.tab.on{display:block}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.db{background:#e9eef5;color:#14213d;border-radius:14px;padding:12px;margin-top:4px}
+.db h2{font-size:17px;margin:18px 0 8px}.db .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.db .hd{background:#0f2a56;color:#fff;border-radius:10px;padding:14px}.db .hd b{font-size:24px;display:block}
+.db .bx{background:#fff;border-radius:14px;padding:14px}.db .bx.y{background:#ffc857;color:#2b1a02}
+.db .big{font-size:30px;font-weight:800;margin:6px 0}.db .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.db .s{font-size:12px;opacity:.75}.db hr{border:0;border-top:1px solid #0002;margin:10px 0}
+.db .n{font-size:20px;font-weight:800}.db .p{display:inline-block;border-radius:6px;padding:2px 7px;font-weight:700;font-size:12px}
+.db .up{background:#d5f0e0;color:#0b6b40}.db .dn{background:#fbdcd5;color:#a3150c}
+.db .bar{height:7px;border-radius:4px;margin:4px 0}.db .h{color:#fff;margin:-14px -14px 10px;padding:10px 14px;border-radius:14px 14px 0 0;font-weight:700}
+.db .dg{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;flex:none}.db .dg i{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.db .tw{background:#fff;border-radius:14px;overflow-x:auto}.db table{font-size:12px}.db th{background:#0f2a56;color:#fff}.db td,.db th{border-color:#e1e6ee}.db tr.tot td{background:#dce7f5;font-weight:800}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -30,7 +41,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;bord
 <button onclick="location.reload()" style="margin-bottom:8px">⟳ Refresh</button>
 <nav id="nav"></nav>
 <div class="c" id="sheets" style="display:none;margin-bottom:12px"><div id="sh" style="display:flex;flex-wrap:wrap;gap:8px"></div><p class="mu">🔒 = tidak diterbitkan untuk umum.</p></div>
-<div class="tab" id="p-kpi"><div class="k" id="kpi"></div></div>
+<div class="tab" id="p-kpi"><div id="kpi"></div></div>
 <div class="tab" id="p-tb"><div class="c x" id="tb"></div></div>
 <div class="tab" id="p-tiebs"><div class="c x" id="tiebs"></div></div>
 <div class="tab" id="p-bln"><div class="c x" id="bln"></div></div>
@@ -76,17 +87,54 @@ function parse(t) {
   }
   row.push(v); rows.push(row); return rows;
 }
+function dashboard(d, rows, t) {
+  const D = {};
+  d.forEach(r => { if (r[36]) D[r[36]] = [num(r[37]), num(r[38]), num(r[39]), num(r[40])]; });
+  if (!D.sales) return "";
+  const get = k => D[k] || [0, 0, 0, 0];
+  const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k });
+  const short = v => Math.abs(v) >= 1e9 ? "Rp " + f(v / 1e9, 2) + " M" : "Rp " + f(v / 1e6, v >= 1e7 ? 0 : 1) + " jt";
+  const whole = v => v ? Math.round(v).toLocaleString("id-ID") : "–";
+  const growth = (a, l) => l > 0 && a > 0 ? (a / l - 1) * 100 : null;
+  const gtxt = g => g === null ? "–" : (g > 0 ? "+" : "") + f(g) + "%";
+  const gpill = g => g === null ? '<span class="p">–</span>' : `<span class="p ${g >= 0 ? "up" : "dn"}">${g >= 0 ? "▲" : "▼"} ${gtxt(g)}</span>`;
+  const apill = (a, b) => b > 0 ? `<span class="p ${a / b >= 1 ? "up" : "dn"}">${f(a / b * 100)}%</span>` : "–";
+  const date = (d[1] || [])[1] || "–";
+  const S = get("sales"), B = get("budget");
+  const gauge = (pc, color) => `<svg viewBox="0 0 120 70" width="140" role="img" aria-label="Achievement ${f(pc)}%"><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="#0002" stroke-width="12"/><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="${color}" stroke-width="12" pathLength="100" stroke-dasharray="${Math.min(pc, 100)} 100"/><text x="60" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${f(pc)}%</text><text x="60" y="68" text-anchor="middle" font-size="9" fill="currentColor">Achievement</text></svg>`;
+  const main = (title, cls, i) => {
+    const pc = B[i] ? S[i] / B[i] * 100 : 0, g = growth(S[i], S[i + 2]);
+    return `<div class="bx ${cls}"><div class="r"><b>${title}</b><span class="s">${i ? "MTD s.d. " : ""}${esc(date)}</span></div><div class="big">${short(S[i])}</div>
+<div class="r">${gauge(pc, pc >= 100 ? "#0f8a55" : "#c0362c")}<div><div class="s">Growth</div><div class="n">${g === null ? "–" : (g >= 0 ? "▲ " : "▼ ") + gtxt(g)}</div></div></div><hr>
+<div class="r"><div><div class="s">Budget</div><b>${short(B[i])}</b></div><div style="text-align:right"><div class="s">Tahun lalu</div><b>${S[i + 2] ? short(S[i + 2]) : "–"}</b></div></div></div>`;
+  };
+  const tiebs = (title, sub, key, money) => `<div class="bx"><b>${title}</b><div class="s">${sub}</div>` + ["Daily", "MTD"].map((l, i) => {
+    const a = get(key)[i], b = get(key)[i + 2], max = Math.max(a, b) || 1, show = v => v ? (money ? "Rp " : "") + whole(v) : "–";
+    return `<hr><div class="r"><span class="s">${l}</span>${gpill(growth(a, b))}</div><div class="n">${show(a)}</div>
+<div class="bar" style="width:${a / max * 100}%;background:#1d5fb8"></div><div class="bar" style="width:${b / max * 100}%;background:#aab6c8"></div><div class="r s"><span>Last year</span><b>${show(b)}</b></div>`;
+  }).join("") + "</div>";
+  const share = (title, color, key, mipro) => `<div class="bx"><div class="h" style="background:${color}">${title}</div>` + ["Daily", "MTD"].map((l, i) => {
+    const v = get(mipro ? "miproval" : key)[i], pc = S[i] ? v / S[i] * 100 : 0;
+    return `${i ? "<hr>" : ""}<div style="display:flex;gap:14px;align-items:center"><div class="dg" style="background:conic-gradient(${color} ${pc}%,${color}26 0)"><i>${f(pc)}%</i></div><div><div class="s">${l}</div>
+<div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s">${short(v)}</div>` : ""}</div></div>`;
+  }).join("") + "</div>";
+  const cat = r => {
+    const total = r[0] === "TOTAL STORE", ly = total ? S : get(r[0]), l1 = total ? S[2] : ly[2], l2 = total ? S[3] : ly[3];
+    const name = r[0].toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
+    return `<tr class="${total ? "tot" : ""}"><td>${esc(name)}</td><td>${f(num(r[1]) / 1e6, 0)}</td><td>${apill(num(r[1]), num(r[2]))}</td><td>${gpill(growth(num(r[1]), l1))}</td>
+<td>${f(num(r[4]) / 1e6, 0)}</td><td>${apill(num(r[4]), num(r[5]))}</td><td>${gpill(growth(num(r[4]), l2))}</td></tr>`;
+  };
+  return `<div class="db"><div class="hd"><b>Dashboard Sales</b>Mitra10 Pasar Baru, ${esc(date)}</div>
+<div class="g" style="margin-top:10px">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
+<h2>Traffic, Invoice, Basket Size</h2><div class="g">${tiebs("Traffic", "Jumlah pengunjung", "traffic")}${tiebs("Invoice", "Jumlah transaksi", "invoice")}${tiebs("Basket Size", "Sales per invoice", "basket", true)}</div>
+<h2>Kontribusi terhadap Sales</h2><div class="g">${share("Sales Project", "#1d5fb8", "project")}${share("Private Brand", "#b84a0c", "brand")}${share("Mipro", "#0b7268", "", true)}</div>
+<h2>Sales per Category</h2><div class="s">Sales dalam Rp juta · geser tabel ke samping</div><div class="tw"><table><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table></div>
+<p class="s">Hijau: ACH 100% ke atas atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
+}
 function draw(d) {
   const end = d.findIndex(r => r[0] === "TOTAL STORE"), rows = d.slice(4, end + 1).filter(r => r[0]), t = d[end];
   if (!t) throw new Error("format");
-  const card = (l, v, s) => `<div class="c"><div class="mu">${l}</div><div class="v">${v}</div><div class="mu">${s}</div></div>`;
-  $("kpi").innerHTML =
-    card("Sales harian", "Rp " + id(t[1]), "ACH " + ach(t[3])) +
-    card("Sales MTD", "Rp " + id(t[4]), "ACH " + ach(t[6])) +
-    card("Sales Project MTD", esc(t[7] || "–"), "kontribusi") +
-    card("Private Brand MTD", esc(t[8] || "–"), "kontribusi") +
-    card("Receipt MTD", id(t[9]), "") +
-    card("Rata-rata transaksi MTD", "Rp " + id(t[10]), "");
+  $("kpi").innerHTML = dashboard(d, rows, t) || "Data dashboard belum terbit. Tunggu beberapa menit lalu refresh.";
   const at = d.findIndex(r => r[0] === "TIEBS");
   const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? esc(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
   $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : "<table><tr><th>TIEBS</th><th>Harian</th><th>MTD</th></tr>" +
