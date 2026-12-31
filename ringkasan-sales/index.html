@@ -17,18 +17,29 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-s
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;white-space:nowrap;cursor:pointer}button.on{background:#1f4e78;color:#fff}
 .tab{display:none}.tab.on{display:block}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
-.db{background:#e9eef5;color:#14213d;border-radius:14px;padding:12px;margin-top:4px}
-.db h2{font-size:17px;margin:18px 0 8px}.db .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.db .hd{background:#0f2a56;color:#fff;border-radius:10px;padding:14px}.db .hd b{font-size:24px;display:block}
-.db .bx{background:#fff;border-radius:14px;padding:14px}.db .bx.y{background:#ffc857;color:#2b1a02}
-.db .big{font-size:30px;font-weight:800;margin:6px 0}.db .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.db .s{font-size:12px;opacity:.75}.db hr{border:0;border-top:1px solid #0002;margin:10px 0}
-.db .n{font-size:20px;font-weight:800}.db .p{display:inline-block;border-radius:6px;padding:2px 7px;font-weight:700;font-size:12px}
-.db .up{background:#d5f0e0;color:#0b6b40}.db .dn{background:#fbdcd5;color:#a3150c}
-.db .bar{height:7px;border-radius:4px;margin:4px 0}.db .h{color:#fff;margin:-14px -14px 10px;padding:10px 14px;border-radius:14px 14px 0 0;font-weight:700}
-.db .dg{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;flex:none}.db .dg i{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
-.db .tw{background:#fff;border-radius:14px;overflow-x:auto}.db table{font-size:12px}.db th{background:#0f2a56;color:#fff}.db td,.db th{border-color:#e1e6ee}.db tr.tot td{background:#dce7f5;font-weight:800}
+.db{width:525px;margin:0 auto;background:#e9eef5;color:#14213d;font-family:Archivo,system-ui,sans-serif;font-size:10px;line-height:1.3;padding-bottom:20px;-webkit-text-size-adjust:none;text-size-adjust:none}
+.db *{box-sizing:border-box}.db svg{display:block;flex:none}.db .hd{background:#0f2a56;color:#fff;padding:21px 23px 0;height:204px}
+.db .hd b{font-size:30px;font-weight:800;letter-spacing:-.6px;display:block;line-height:1.2}.db .hd span{font-size:12px;color:#c9d6ec}
+.db .top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-118px 23px 0}.db .bx{background:#fff;border-radius:12px;padding:13px;box-shadow:0 1px 3px #0f2a5614}
+.db .top .bx{box-shadow:0 8px 18px #0f2a5630}.db .top .y{background:#ffc857;color:#2b1a02}.db .r{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.db .s{opacity:.72}.db .big{font-size:31px;font-weight:800;letter-spacing:-.8px;white-space:nowrap;margin:4px 0 6px}.db .gr{font-size:18px;font-weight:800;white-space:nowrap}
+.db hr{border:0;border-top:1px solid #0f2a5622;margin:9px 0}.db h2{font-size:16.5px;font-weight:800;margin:17px 23px 9px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
+.db h2 small{font-size:9.5px;font-weight:400;opacity:.75}.db .dot{display:inline-block;width:11px;height:5px;border-radius:3px;margin:0 4px 1px 8px}
+.db .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 23px}.db .tri .bx{padding:11px 9px}
+.db .ic{width:23px;height:23px;border-radius:6px;background:#0f2a56;color:#ffc857;display:grid;place-items:center}
+.db .n{font-size:17px;font-weight:800;white-space:nowrap}.db .p{display:inline-block;border-radius:4px;padding:1px 5px;font-weight:700;font-size:9.5px;white-space:nowrap}
+.db .up{background:#d5f0e0;color:#0b6b40}.db .dn{background:#fbdcd5;color:#a3150c}.db .tu{color:#0b6b40}.db .td{color:#a3150c}.db .bar{height:5px;border-radius:3px;margin-top:2px}
+.db .h{color:#fff;margin:-11px -9px 10px;padding:8px 9px;border-radius:12px 12px 0 0;font-size:11.5px;font-weight:700;display:flex;gap:6px;align-items:center}
+.db .dg{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;flex:none}.db .dg i{width:35px;height:35px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:10px}
+.db .sh{display:flex;gap:7px;align-items:center}.db .sh .n{font-size:13.5px}
+.db table{width:479px;margin:0 23px;border-collapse:separate;border-spacing:0;background:#fff;border-radius:10px;overflow:hidden;table-layout:fixed;font-size:10.5px}
+.db th,.db td{padding:0 5px;height:28.5px;border-bottom:1px solid #e1e6ee;text-align:right;white-space:nowrap}
+.db tr:first-child{background:#0f2a56}.db th{background:#0f2a56;color:#fff;height:26px;font-size:9px;border:0}.db th:first-child,.db td:first-child{text-align:left;padding-left:9px;font-weight:600}
+.db td:nth-child(n+5){background:#f1f5fc}.db td:nth-child(2),.db td:nth-child(5){font-weight:700}.db td svg{display:inline-block;vertical-align:-3px;margin-right:5px;color:#1d5fb8}
+.db tr.tot td{background:#dce7f5;font-weight:800;height:33px;border:0}.db .ft{margin:14px 23px 0;font-size:9.5px;opacity:.75}
+#p-kpi{margin:0 -14px}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#1f4e79">
@@ -60,7 +71,7 @@ const num = s => parseFloat(String(s ?? "").replace(/[,%\s]/g, "")) || 0;
 const id = s => Math.round(num(s)).toLocaleString("id-ID");
 const ach = s => s ? `<span class="${num(s) >= 100 ? "ok" : "bad"}">${esc(s)}</span>` : "–";
 const PANELS = ["kpi", "tb", "tiebs", "bln", "hr", "slp", "ins", "wa"];
-const show = id => PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id));
+const show = id => { PANELS.forEach(p => $("p-" + p).classList.toggle("on", p === id)); fit(); };
 const mark = (box, btn) => [...$(box).children].forEach(x => x.classList.toggle("on", x === btn));
 function button(box, label, click) {
   const b = document.createElement("button"); b.textContent = label;
@@ -87,54 +98,77 @@ function parse(t) {
   }
   row.push(v); rows.push(row); return rows;
 }
+const ICON = {
+  people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6",
+  receipt: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6", basket: "M3 10h18l-2 10H5zM8 10l4-6 4 6M9 14v3M15 14v3",
+  building: "M4 21V3h10v18M14 9h6v12M2 21h20M7 7h4M7 11h4M7 15h4", tag: "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01", shield: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5",
+  "APPLIANCES": "M5 3h14v18H5zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 6h3", "BATHROOM": "M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0",
+  "BUILDING MATERIAL": "M3 5h18v14H3zM3 12h18M12 5v7M8 12v7M16 12v7", "DOORS AND WINDOWS": "M6 21V3h12v18M3 21h18M14 12h1",
+  "ELECTRICAL AND LIGHTING": "M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0v2H8z", "FLOORING AND WALL": "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+  "HARDWARE": "M12 2l9 5v10l-9 5-9-5V7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6", "HOUSEWARE & HOBBIES": "M3 11l9-8 9 8v10H3zM10 21v-6h4v6",
+  "KITCHEN": "M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2 10h20M12 4v3", "PAINT AND SUNDRIES": "M4 3h14v6H4zM18 6h3v6h-9v3M10 15h4v6h-4z",
+  "PLUMBING": "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11", "TOOLS": "M4 4h12v5H4zM10 9v12M16 6l4 3", "MISCELLANEOUS": "M5 12h.01M12 12h.01M19 12h.01"
+};
+const icon = (k, z = 13) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k] || ICON.MISCELLANEOUS}"/></svg>`;
+function fit() {
+  const b = document.querySelector && document.querySelector(".db");
+  if (b) b.style.zoom = Math.min(document.documentElement.clientWidth, 1050) / 525;
+}
 function dashboard(d, rows, t) {
   const D = {};
   d.forEach(r => { if (r[36]) D[r[36]] = [num(r[37]), num(r[38]), num(r[39]), num(r[40])]; });
   if (!D.sales) return "";
   const get = k => D[k] || [0, 0, 0, 0];
-  const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k });
+  const f = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−");
   const short = v => Math.abs(v) >= 1e9 ? "Rp " + f(v / 1e9, 2) + " M" : "Rp " + f(v / 1e6, v >= 1e7 ? 0 : 1) + " jt";
   const whole = v => v ? Math.round(v).toLocaleString("id-ID") : "–";
   const growth = (a, l) => l > 0 && a > 0 ? (a / l - 1) * 100 : null;
   const gtxt = g => g === null ? "–" : (g > 0 ? "+" : "") + f(g) + "%";
   const gpill = g => g === null ? '<span class="p">–</span>' : `<span class="p ${g >= 0 ? "up" : "dn"}">${g >= 0 ? "▲" : "▼"} ${gtxt(g)}</span>`;
+  const gplain = g => `<span class="${g === null ? "" : g >= 0 ? "tu" : "td"}">${gtxt(g)}</span>`;
   const apill = (a, b) => b > 0 ? `<span class="p ${a / b >= 1 ? "up" : "dn"}">${f(a / b * 100)}%</span>` : "–";
-  const date = (d[1] || [])[1] || "–";
+  const [dd, mm = "", yy = ""] = String((d[1] || [])[1] || "–").split(" ");
+  const long = { Jan: "Januari", Feb: "Februari", Mar: "Maret", Apr: "April", May: "Mei", Jun: "Juni", Jul: "Juli", Aug: "Agustus", Sep: "September", Oct: "Oktober", Nov: "November", Dec: "Desember" }[mm] || mm;
   const S = get("sales"), B = get("budget");
-  const gauge = (pc, color) => `<svg viewBox="0 0 120 70" width="140" role="img" aria-label="Achievement ${f(pc)}%"><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="#0002" stroke-width="12"/><path d="M10 62A50 50 0 0 1 110 62" fill="none" stroke="${color}" stroke-width="12" pathLength="100" stroke-dasharray="${Math.min(pc, 100)} 100"/><text x="60" y="54" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${f(pc)}%</text><text x="60" y="68" text-anchor="middle" font-size="9" fill="currentColor">Achievement</text></svg>`;
+  const gauge = (pc, color) => {
+    const arc = "M7 52A45 45 0 0 1 97 52", x = Math.PI * (1 - 100 / 120), px = r => (52 + r * Math.cos(x)).toFixed(1), py = r => (52 - r * Math.sin(x)).toFixed(1);
+    return `<svg width="104" height="56" viewBox="0 0 104 56" role="img" aria-label="Achievement ${f(pc)}%"><path d="${arc}" fill="none" stroke="#0f2a5622" stroke-width="11"/><path d="${arc}" fill="none" stroke="${color}" stroke-width="11" pathLength="120" stroke-dasharray="${Math.min(pc, 120)} 200"/><path d="M${px(37)} ${py(37)}L${px(53)} ${py(53)}" stroke="#14213d" stroke-width="2"/><text x="52" y="44" text-anchor="middle" font-size="15.500" font-weight="800" fill="currentColor">${f(pc)}%</text><text x="52" y="54" text-anchor="middle" font-size="8.500" fill="currentColor" opacity=".75">Achievement</text></svg>`;
+  };
   const main = (title, cls, i) => {
     const pc = B[i] ? S[i] / B[i] * 100 : 0, g = growth(S[i], S[i + 2]);
-    return `<div class="bx ${cls}"><div class="r"><b>${title}</b><span class="s">${i ? "MTD s.d. " : ""}${esc(date)}</span></div><div class="big">${short(S[i])}</div>
-<div class="r">${gauge(pc, pc >= 100 ? "#0f8a55" : "#c0362c")}<div><div class="s">Growth</div><div class="n">${g === null ? "–" : (g >= 0 ? "▲ " : "▼ ") + gtxt(g)}</div></div></div><hr>
-<div class="r"><div><div class="s">Budget</div><b>${short(B[i])}</b></div><div style="text-align:right"><div class="s">Tahun lalu</div><b>${S[i + 2] ? short(S[i + 2]) : "–"}</b></div></div></div>`;
+    return `<div class="bx ${cls}"><div class="r"><b style="font-size:12.500px">${title}</b><span class="s">${i ? "1–" : ""}${esc(dd)} ${esc(mm)}</span></div><div class="big">${short(S[i])}</div>
+<div style="display:flex;gap:14px;align-items:center">${gauge(pc, pc >= 100 ? (i ? "#0b6b40" : "#0f8a55") : "#c0362c")}<div><div class="s">Growth</div><div class="gr">${g === null ? "–" : (g >= 0 ? "▲ " : "▼ ") + gtxt(g)}</div></div></div><hr>
+<div class="r"><div><div class="s">Budget</div><b style="font-size:11px">${short(B[i])}</b></div><div style="text-align:right"><div class="s">Tahun lalu</div><b style="font-size:11px">${S[i + 2] ? short(S[i + 2]) : "–"}</b></div></div></div>`;
   };
-  const tiebs = (title, sub, key, money) => `<div class="bx"><b>${title}</b><div class="s">${sub}</div>` + ["Daily", "MTD"].map((l, i) => {
-    const a = get(key)[i], b = get(key)[i + 2], max = Math.max(a, b) || 1, show = v => v ? (money ? "Rp " : "") + whole(v) : "–";
-    return `<hr><div class="r"><span class="s">${l}</span>${gpill(growth(a, b))}</div><div class="n">${show(a)}</div>
-<div class="bar" style="width:${a / max * 100}%;background:#1d5fb8"></div><div class="bar" style="width:${b / max * 100}%;background:#aab6c8"></div><div class="r s"><span>Last year</span><b>${show(b)}</b></div>`;
+  const tiebs = (ic, title, sub, key, money) => `<div class="bx"><div class="sh"><span class="ic">${icon(ic)}</span><div><b style="font-size:12px">${title}</b><div class="s" style="font-size:8.500px">${sub}</div></div></div>` + ["Daily", "MTD"].map((l, i) => {
+    const a = get(key)[i], b = get(key)[i + 2], max = Math.max(a, b) || 1, val = v => v ? (money ? "Rp " : "") + whole(v) : "–";
+    return `${i ? "<hr>" : '<div style="height:8px"></div>'}<div class="r"><span class="s">${l}</span>${gpill(growth(a, b))}</div><div class="n">${val(a)}</div>
+<div class="bar" style="width:${a / max * 100}%;background:#1d5fb8"></div><div class="bar" style="width:${b / max * 100}%;background:#aab6c8"></div><div class="r" style="margin-top:3px"><span class="s">Last year</span><b>${val(b)}</b></div>`;
   }).join("") + "</div>";
-  const share = (title, color, key, mipro) => `<div class="bx"><div class="h" style="background:${color}">${title}</div>` + ["Daily", "MTD"].map((l, i) => {
+  const share = (ic, title, color, key, mipro) => `<div class="bx"><div class="h" style="background:${color}">${icon(ic)}${title}</div>` + ["Daily", "MTD"].map((l, i) => {
     const v = get(mipro ? "miproval" : key)[i], pc = S[i] ? v / S[i] * 100 : 0;
-    return `${i ? "<hr>" : ""}<div style="display:flex;gap:14px;align-items:center"><div class="dg" style="background:conic-gradient(${color} ${pc}%,${color}26 0)"><i>${f(pc)}%</i></div><div><div class="s">${l}</div>
-<div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s">${short(v)}</div>` : ""}</div></div>`;
+    return `${i ? "<hr>" : ""}<div class="sh"><div class="dg" style="background:conic-gradient(${color} ${pc}%,${color}26 0)"><i>${f(pc)}%</i></div><div><div class="s">${l}</div>
+<div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s"><b>${short(v)}</b></div>` : ""}</div></div>`;
   }).join("") + "</div>";
   const cat = r => {
     const total = r[0] === "TOTAL STORE", ly = total ? S : get(r[0]), l1 = total ? S[2] : ly[2], l2 = total ? S[3] : ly[3];
     const name = r[0].toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
-    return `<tr class="${total ? "tot" : ""}"><td>${esc(name)}</td><td>${f(num(r[1]) / 1e6, 0)}</td><td>${apill(num(r[1]), num(r[2]))}</td><td>${gpill(growth(num(r[1]), l1))}</td>
-<td>${f(num(r[4]) / 1e6, 0)}</td><td>${apill(num(r[4]), num(r[5]))}</td><td>${gpill(growth(num(r[4]), l2))}</td></tr>`;
+    return `<tr class="${total ? "tot" : ""}"><td>${total ? "" : icon(r[0], 12)}${esc(name)}</td><td>${f(num(r[1]) / 1e6, 0)}</td><td>${apill(num(r[1]), num(r[2]))}</td><td>${gplain(growth(num(r[1]), l1))}</td>
+<td>${f(num(r[4]) / 1e6, 0)}</td><td>${apill(num(r[4]), num(r[5]))}</td><td>${gplain(growth(num(r[4]), l2))}</td></tr>`;
   };
-  return `<div class="db"><div class="hd"><b>Dashboard Sales</b>Mitra10 Pasar Baru, ${esc(date)}</div>
-<div class="g" style="margin-top:10px">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
-<h2>Traffic, Invoice, Basket Size</h2><div class="g">${tiebs("Traffic", "Jumlah pengunjung", "traffic")}${tiebs("Invoice", "Jumlah transaksi", "invoice")}${tiebs("Basket Size", "Sales per invoice", "basket", true)}</div>
-<h2>Kontribusi terhadap Sales</h2><div class="g">${share("Sales Project", "#1d5fb8", "project")}${share("Private Brand", "#b84a0c", "brand")}${share("Mipro", "#0b7268", "", true)}</div>
-<h2>Sales per Category</h2><div class="s">Sales dalam Rp juta · geser tabel ke samping</div><div class="tw"><table><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table></div>
-<p class="s">Hijau: ACH 100% ke atas atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
+  return `<div class="db"><div class="hd"><b>Dashboard Sales</b><span>Mitra10 Pasar Baru, ${esc(dd)} ${esc(long)} ${esc(yy)}</span></div>
+<div class="top">${main("Sales Daily", "", 0)}${main("Sales MTD", "y", 1)}</div>
+<h2>Traffic, Invoice, Basket Size<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
+<div class="tri">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
+<h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
+<h2>Sales per Category<small>Sales dalam Rp juta</small></h2><table><colgroup><col style="width:155px">${'<col style="width:54px">'.repeat(6)}</colgroup><tr><th>Category</th><th>Daily</th><th>ACH</th><th>Growth</th><th>MTD</th><th>ACH</th><th>Growth</th></tr>${rows.map(cat).join("")}</table>
+<p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div>`;
 }
 function draw(d) {
   const end = d.findIndex(r => r[0] === "TOTAL STORE"), rows = d.slice(4, end + 1).filter(r => r[0]), t = d[end];
   if (!t) throw new Error("format");
   $("kpi").innerHTML = dashboard(d, rows, t) || "Data dashboard belum terbit. Tunggu beberapa menit lalu refresh.";
+  fit();
   const at = d.findIndex(r => r[0] === "TIEBS");
   const val = (r, v) => !v || (r[0] === "Traffic" && !num(v)) ? "–" : r[0] === "Effective Traffic" ? esc(v) : (r[0] === "Basket Size" ? "Rp " : "") + id(v);
   $("tiebs").innerHTML = at < 0 ? "Data TIEBS belum tersedia." : "<table><tr><th>TIEBS</th><th>Harian</th><th>MTD</th></tr>" +
@@ -167,6 +201,7 @@ async function load() {
   } catch (e) { $("st").textContent = "Gagal memuat data. Coba muat ulang halaman."; }
 }
 load(); setInterval(load, 60000);
+if (typeof addEventListener === "function") addEventListener("resize", fit);
 if (typeof addEventListener === "function") addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 if (typeof navigator !== "undefined" && navigator.serviceWorker) navigator.serviceWorker.register("sw.js");
 if (typeof addEventListener === "function") addEventListener("beforeinstallprompt", e => {
