@@ -212,9 +212,10 @@ function fit() {
 }
 // ---- Komponen bersama untuk semua menu, selain Ringkasan
 const dec = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−");
-const jt = v => v === "" || v == null ? "–" : dec((/^[-(]/.test(v) ? -1 : 1) * Math.abs(num(String(v).replace(/[()-]/g, ""))) / 1e6);
-// Sales per Category: 1 juta ke atas pakai JT, di bawahnya pakai K (ribu)
-const ringkas = v => Math.abs(v) >= 999500 ? dec(v / 1e6, 0) + " JT" : Math.abs(v) >= 500 ? dec(v / 1e3, 0) + " K" : "0";
+// Per salesperson: di bawah 10 juta pakai satu angka desimal supaya peringkatnya terbaca
+const satuanSlp = v => Math.abs(num(v)) >= 999500 && Math.abs(num(v)) < 9.95e6 ? dec(num(v) / 1e6) + " JT" : satuan(v);
+// Angka sales di tabel: 1 miliar ke atas pakai M, 1 juta ke atas pakai JT, di bawahnya pakai K (ribu)
+const ringkas = v => Math.abs(v) >= 999.5e6 ? dec(v / 1e9, 2) + " M" : Math.abs(v) >= 999500 ? dec(v / 1e6, 0) + " JT" : Math.abs(v) >= 500 ? dec(v / 1e3, 0) + " K" : "0";
 const satuan = v => v === "" || v == null ? "–" : ringkas((/^[-(]/.test(v) ? -1 : 1) * Math.abs(num(String(v).replace(/[()-]/g, ""))));
 const rp = v => Math.abs(v) >= 1e9 ? "Rp " + dec(v / 1e9, 2) + " M" : Math.abs(v) >= 1e7 ? "Rp " + dec(v / 1e6, 1) + " jt" : "Rp " + Math.round(v).toLocaleString("id-ID");
 const pct = s => s ? esc(String(s).replace(".", ",").replace("-", "−")) : "–";
@@ -230,8 +231,8 @@ function harian(all, sub, t) {
   const m = r => r[0].slice(3), list = [...new Set(all.map(m))];
   if (!list.includes(bulan)) bulan = m(all.filter(r => num(r[2])).pop() || all[0] || ["01-–"]);
   $("hr").innerHTML = page("Sales Harian", sub, box("Sales Daily", rp(num(t[1])), "Budget " + rp(num(t[2])), 0) + box("Sales MTD", rp(num(t[4])), "Budget " + rp(num(t[5])), 1),
-    "<h2>Budget vs Aktual<small>Dalam Rp juta</small></h2><div class=\"mo\" id=\"mo\"></div>" +
-    (all.length ? table(["Tgl", "Budget", "Aktual", "ACH", "Budget MTD", "Aktual MTD", "ACH MTD", "Selisih"], all.filter(r => m(r) === bulan).map(r => [esc(r[0].slice(0, 6).replace("-", " ")), jt(r[1]), jt(r[2]), pill(r[3]), jt(r[4]), jt(r[5]), pill(r[6]), jt(r[7])]), "w z", [13, 11, 11.5, 13, 12.5, 12.5, 13.5, 13]) : kosong));
+    "<h2>Budget vs Aktual<small>M = miliar, JT = juta, K = ribu</small></h2><div class=\"mo\" id=\"mo\"></div>" +
+    (all.length ? table(["Tgl", "Budget", "Aktual", "ACH", "Budget MTD", "Aktual MTD", "ACH MTD", "Selisih"], all.filter(r => m(r) === bulan).map(r => [esc(r[0].slice(0, 6).replace("-", " ")), satuan(r[1]), satuan(r[2]), pill(r[3]), satuan(r[4]), satuan(r[5]), pill(r[6]), satuan(r[7])]), "w z", [13, 11, 11.5, 13, 12.5, 12.5, 13.5, 13]) : kosong));
   list.forEach(x => { const b = document.createElement("button"); b.textContent = x.replace("-", " "); if (x === bulan) b.className = "on"; b.onclick = () => { bulan = x; harian(all, sub, t); fit(); }; $("mo").appendChild(b); });
 }
 function dashboard(d, rows, t) {
@@ -308,7 +309,7 @@ function dashboard(d, rows, t) {
 <h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
 <div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
-</div><div class="kanan">${tiket()}<h2>Sales per Category<small>JT = juta, K = ribu</small></h2>${tabelTL()}
+</div><div class="kanan">${tiket()}<h2>Sales per Category<small>M = miliar, JT = juta, K = ribu</small></h2>${tabelTL()}
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
@@ -448,12 +449,12 @@ function draw(d) {
   const block = (c, n) => d.slice(2).map(r => r.slice(c, c + n)).filter(r => r[0]);
   const bl = block(12, 4), sum = (a, i) => a.reduce((x, r) => x + num(r[i]), 0), jb = sum(bl, 1), ja = sum(bl, 2);
   $("bln").innerHTML = page("Sales Bulanan", sub, box("Aktual tahun ini", rp(ja), dec(jb ? ja / jb * 100 : 0) + "% dari budget setahun", 1, jb ? ja / jb * 100 : 0) + box("Budget setahun", rp(jb), bl.length + " bulan", 0),
-    "<h2>Per Bulan<small>Dalam Rp juta</small></h2>" + (bl.length ? table(["Bulan", "Budget", "Aktual", "ACH"], bl.map(r => [esc(r[0]), jt(r[1]), num(r[2]) ? jt(r[2]) : "–", pill(r[3])]), "z") : kosong));
+    "<h2>Per Bulan<small>M = miliar, JT = juta, K = ribu</small></h2>" + (bl.length ? table(["Bulan", "Budget", "Aktual", "ACH"], bl.map(r => [esc(r[0]), satuan(r[1]), num(r[2]) ? satuan(r[2]) : "–", pill(r[3])]), "z") : kosong));
   harian(block(17, 8), sub, t);
   const sl = block(26, 3);
   $("slp").innerHTML = page("Salesperson", sub, box("Sales MTD", rp(sum(sl, 2)), "Total semua salesperson", 1) + box("Sales Daily", rp(sum(sl, 1)), sl.length + " salesperson", 0),
-    sl.length ? "<h2>Tiga Tertinggi MTD</h2>" + podium(sl.slice(0, 3).map(r => [nama(r[0]), "Daily " + rp(num(r[1])), rp(num(r[2]))])) + "<h2>Peringkat<small>Dalam Rp juta</small></h2>" +
-      table(["Salesperson", "Peringkat", "Daily", "MTD"], sl.map((r, i) => [nama(r[0]), i + 1, jt(r[1]), jt(r[2])]), "z", [46, 18, 18, 18]) : kosong);
+    sl.length ? "<h2>Tiga Tertinggi MTD</h2>" + podium(sl.slice(0, 3).map(r => [nama(r[0]), "Daily " + rp(num(r[1])), rp(num(r[2]))])) + "<h2>Peringkat<small>M = miliar, JT = juta, K = ribu</small></h2>" +
+      table(["Salesperson", "Peringkat", "Daily", "MTD"], sl.map((r, i) => [nama(r[0]), i + 1, satuanSlp(r[1]), satuanSlp(r[2])]), "z", [46, 18, 18, 18]) : kosong);
   const ins = block(30, 5), dapat = ins.filter(r => num(r[4]) > 0).sort((a, b) => num(b[4]) - num(a[4])), belum = ins.filter(r => !num(r[4]));
   const tier = (p, r, hh, bg, c) => `<div>${ins.filter(x => num(x[3]) === p).length} orang<div style="height:${hh}px;background:${bg};color:${c}">${p}%</div><b>${r}</b></div>`;
   $("ins").innerHTML = page("Insentif Mipro", "Mitra10 Protection Pasar Baru, " + tgl.slice(3), box("Total Insentif", rp(sum(ins, 4)), "Value " + rp(sum(ins, 2)) + " excl. tax", 1) + box("Polis Terjual", id(sum(ins, 1)), dapat.length + " dari " + ins.length + " orang berhak", 0),
@@ -471,7 +472,7 @@ function draw(d) {
   const nk = r => r[0] === "TOTAL STORE" ? "Total Store" : `<span style="display:flex;align-items:center">${icon(r[0], 13)}<span>${nama(r[0])}</span></span>`;
   const isi = (r, c) => Object.assign(c, { tot: r[0] === "TOTAL STORE" });
   $("tb").innerHTML = page("Sales per Category", sub, box("Sales Daily", rp(num(t[1])), "ACH " + pill(t[3]), 0) + box("Sales MTD", rp(num(t[4])), "ACH " + pill(t[6]), 1),
-    "<h2>Sales vs Budget<small>JT = juta, K = ribu</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), satuan(r[1]), satuan(r[2]), pill(r[3]), satuan(r[4]), satuan(r[5]), pill(r[6])])), "w", [25, 12.5, 12, 12.5, 13, 12.5, 12.5]) +
+    "<h2>Sales vs Budget<small>M = miliar, JT = juta, K = ribu</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), satuan(r[1]), satuan(r[2]), pill(r[3]), satuan(r[4]), satuan(r[5]), pill(r[6])])), "w", [25, 12.5, 12, 12.5, 13, 12.5, 12.5]) +
     "<h2>Kontribusi dan Receipt MTD</h2>" + table(["Category", "Project", "PB", "Receipt", "Rata-rata (Rp)"], rows.map(r => isi(r, [nk(r), pct(r[7]), pct(r[8]), id(r[9]), id(r[10])])), "z", [36, 15, 14, 14, 21]));
   fit();
   $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
