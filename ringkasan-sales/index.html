@@ -42,6 +42,7 @@ nav button.on,#sh button.on{background:#ffc857;color:#2b1a02;font-weight:800}but
 .pg table{width:calc(100% - 32px);margin:0 16px;font-size:12px}.pg th{font-size:10.5px;height:30px}.pg th,.pg td{padding:0 6px}.pg td{height:34px}.pg td:first-child{white-space:normal;line-height:1.2}
 .pg table.w{font-size:10px}.pg table.w th{font-size:9px;white-space:normal;line-height:1.15}.pg table.w th,.pg table.w td{padding:0 3px}.pg table.w th:first-child,.pg table.w td:first-child{padding-left:8px}.pg .p{font-size:.95em}.pg table.w .p{padding:1px 3px}
 .pg table.z td:nth-child(n+2){background:none;font-weight:500}.pg table.z td:last-child{font-weight:800}.pg table.z tr:nth-child(odd) td{background:#f1f5fc}
+.pg table.kt td.k{white-space:normal;line-height:1.15;padding-left:5px;padding-right:2px}.pg table.kt td.t{padding-left:5px;font-size:9.5px;letter-spacing:-.1px}.pg table.kt:not(.w){font-size:11px}.pg table.kt td.m{height:auto;border-radius:0;overflow:visible;margin:0}.pg table.kt svg{flex:none;margin-right:4px}.pg table.kt tr.sub td{height:28px}
 .pg .m{height:7px;border-radius:4px;background:#0f2a561f;overflow:hidden;margin:7px 0}.pg .m i{display:block;height:100%;border-radius:4px;background:#1d5fb8}.pg .y .m i{background:#0b6b40}
 .pg .rk .bx{text-align:center;overflow:hidden}.pg .rk .h{justify-content:center;font-size:16px;font-weight:800;padding:6px}.pg .rk b{display:block;line-height:1.2;min-height:29px}.pg .rk .n{margin-top:6px;font-size:14.5px}
 .pg .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px;align-items:end;text-align:center}.pg .tg div div{border-radius:10px;display:grid;place-items:center;font-size:21px;font-weight:800;margin:4px 0}
@@ -226,6 +227,15 @@ const box = (title, big, sub, y, bar) => `<div class="bx ${y ? "y" : ""}"><b sty
 const table = (heads, rows, cls = "", widths) => `<table class="${cls}">${widths ? "<colgroup>" + widths.map(w => `<col style="width:${w}%">`).join("") + "</colgroup>" : ""}<tr>${heads.map(x => `<th>${x}</th>`).join("")}</tr>${rows.map(r => `<tr class="${r.tot ? "tot" : ""}">${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
 const podium = a => `<div class="tri rk">${a.map((x, i) => `<div class="bx"><div class="h" style="background:${["#1d5fb8", "#b84a0c", "#0b7268"][i]}">${i + 1}</div><b>${x[0]}</b><div class="s">${x[1]}</div><div class="n">${x[2]}</div></div>`).join("")}</div>`;
 const kosong = '<p class="ft">Belum ada data.</p>';
+// Team Leader dan kategori yang dipegang (ubah di sini kalau ada pergantian)
+const TL = [["Darul", ["FLOORING AND WALL"]], ["Rizky", ["PAINT AND SUNDRIES"]], ["Agus", ["BUILDING MATERIAL"]], ["Anang", ["APPLIANCES", "KITCHEN", "MISCELLANEOUS"]],
+  ["Toby", ["DOORS AND WINDOWS", "HARDWARE", "TOOLS"]], ["Adi", ["ELECTRICAL AND LIGHTING"]], ["Gunawan", ["BATHROOM"]], ["Asrul", ["PLUMBING"]], ["Mansur", ["HOUSEWARE & HOBBIES"]]];
+// Kelompokkan baris kategori menurut TL; kategori yang belum punya TL masuk kelompok "–"
+const perTL = rows => {
+  const cats = rows.filter(r => r[0] !== "TOTAL STORE"), mapped = TL.flatMap(x => x[1]);
+  return TL.concat([["–", cats.map(r => r[0]).filter(k => !mapped.includes(k))]])
+    .map(([tl, ks]) => [tl, ks.map(k => cats.find(r => r[0] === k)).filter(Boolean)]).filter(x => x[1].length);
+};
 let bulan = "";
 function harian(all, sub, t) {
   const m = r => r[0].slice(3), list = [...new Set(all.map(m))];
@@ -274,17 +284,10 @@ function dashboard(d, rows, t) {
 <div class="n">${mipro ? whole(get("miproqty")[i]) + " polis" : short(v)}</div>${mipro ? `<div class="s"><b>${short(v)}</b></div>` : ""}</div></div>
 <div class="r ly"><span class="s">Last year</span>${gpill(growth(v, old))}</div><div class="ly"><b>${old ? short(old) : "–"}</b>${mipro && get("miproqty")[i + 2] ? " · " + whole(get("miproqty")[i + 2]) + " polis" : ""}</div>`;
   }).join("") + "</div>";
-  // Team Leader dan kategori yang dipegang (ubah di sini kalau ada pergantian)
-  const TL = [["Darul", ["FLOORING AND WALL"]], ["Rizky", ["PAINT AND SUNDRIES"]], ["Agus", ["BUILDING MATERIAL"]], ["Anang", ["APPLIANCES", "KITCHEN", "MISCELLANEOUS"]],
-    ["Toby", ["DOORS AND WINDOWS", "HARDWARE", "TOOLS"]], ["Adi", ["ELECTRICAL AND LIGHTING"]], ["Gunawan", ["BATHROOM"]], ["Asrul", ["PLUMBING"]], ["Mansur", ["HOUSEWARE & HOBBIES"]]];
   const nama2 = k => k.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
   const angka = (v, b, l1, v2, b2, l2) => `<td class="b">${ringkas(v)}</td><td>${apill(v, b)}</td><td>${gplain(growth(v, l1))}</td><td class="m b">${ringkas(v2)}</td><td class="m">${apill(v2, b2)}</td><td class="m">${gplain(growth(v2, l2))}</td>`;
   const tabelTL = () => {
-    const cats = rows.filter(r => r[0] !== "TOTAL STORE"), mapped = TL.flatMap(x => x[1]);
-    const groups = TL.concat([["–", cats.map(r => r[0]).filter(k => !mapped.includes(k))]]);
-    const body = groups.map(([tl, ks]) => {
-      const g = ks.map(k => cats.find(r => r[0] === k)).filter(Boolean);
-      if (!g.length) return "";
+    const body = perTL(rows).map(([tl, g]) => {
       const lines = g.map((r, i) => `<tr class="${i === g.length - 1 && g.length === 1 ? "end" : ""}">${i ? "" : `<td class="t" rowspan="${g.length + (g.length > 1 ? 1 : 0)}">${tl}</td>`}<td class="k">${icon(r[0], 11)}${esc(nama2(r[0]))}</td>${angka(num(r[1]), num(r[2]), get(r[0])[2], num(r[4]), num(r[5]), get(r[0])[3])}</tr>`).join("");
       if (g.length === 1) return lines;
       const sum = i => g.reduce((a, r) => a + num(r[i]), 0), ly = i => g.reduce((a, r) => a + get(r[0])[i], 0);
@@ -469,11 +472,22 @@ function draw(d) {
   if (waEdit !== tglWa) { $("wa").value = laporan(d, rows, t); waEdit = ""; }
   $("wa").oninput = () => { waEdit = tglWa; };
   $("wad").textContent = "Mitra10 Pasar Baru, " + ((d[1] || [])[1] || "–");
-  const nk = r => r[0] === "TOTAL STORE" ? "Total Store" : `<span style="display:flex;align-items:center">${icon(r[0], 13)}<span>${nama(r[0])}</span></span>`;
-  const isi = (r, c) => Object.assign(c, { tot: r[0] === "TOTAL STORE" });
+  const ach = (v, b) => b ? pill((v / b * 100).toFixed(1) + "%") : "–";
+  // Tabel per kategori dengan kolom TL; total per TL hanya untuk TL yang pegang lebih dari satu kategori
+  const tabelKat = (heads, widths, cls, sel, total) => `<table class="tl kt ${cls}"><colgroup>${widths.map(w => `<col style="width:${w}%">`).join("")}</colgroup><tr><th>TL</th><th style="text-align:left">Category</th>${heads.map(h => `<th>${h}</th>`).join("")}</tr>` +
+    perTL(rows).map(([tl, g]) => {
+      const sub = total && g.length > 1;
+      return g.map((r, i) => `<tr class="${i === g.length - 1 && !sub ? "end" : ""}">${i ? "" : `<td class="t" rowspan="${g.length + (sub ? 1 : 0)}">${tl}</td>`}<td class="k"><span style="display:flex;align-items:center">${icon(r[0], 12)}<span>${nama(r[0])}</span></span></td>${sel(r)}</tr>`).join("") +
+        (sub ? `<tr class="sub end"><td class="k">Total ${tl}</td>${total(g)}</tr>` : "");
+    }).join("") + (t && t[0] === "TOTAL STORE" ? `<tr class="tot"><td class="k" colspan="2">Total Store</td>${sel(t)}</tr>` : "") + "</table>";
+  const angkaKat = (v, b, a, v2, b2, a2) => `<td class="b">${satuan(v)}</td><td>${satuan(b)}</td><td>${a}</td><td class="m b">${satuan(v2)}</td><td class="m">${satuan(b2)}</td><td class="m">${a2}</td>`;
+  const jml = (g, i) => g.reduce((a, r) => a + num(r[i]), 0);
   $("tb").innerHTML = page("Sales per Category", sub, box("Sales Daily", rp(num(t[1])), "ACH " + pill(t[3]), 0) + box("Sales MTD", rp(num(t[4])), "ACH " + pill(t[6]), 1),
-    "<h2>Sales vs Budget<small>M = miliar, JT = juta, K = ribu</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), satuan(r[1]), satuan(r[2]), pill(r[3]), satuan(r[4]), satuan(r[5]), pill(r[6])])), "w", [25, 12.5, 12, 12.5, 13, 12.5, 12.5]) +
-    "<h2>Kontribusi dan Receipt MTD</h2>" + table(["Category", "Project", "PB", "Receipt", "Rata-rata (Rp)"], rows.map(r => isi(r, [nk(r), pct(r[7]), pct(r[8]), id(r[9]), id(r[10])])), "z", [36, 15, 14, 14, 21]));
+    "<h2>Sales vs Budget<small>M = miliar, JT = juta, K = ribu</small></h2>" + tabelKat(["Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], [13.5, 23, 10.5, 10.5, 10.5, 10.5, 10.5, 11], "w",
+      r => angkaKat(r[1], r[2], pill(r[3]), r[4], r[5], pill(r[6])),
+      g => angkaKat(String(jml(g, 1)), String(jml(g, 2)), ach(jml(g, 1), jml(g, 2)), String(jml(g, 4)), String(jml(g, 5)), ach(jml(g, 4), jml(g, 5)))) +
+    "<h2>Kontribusi dan Receipt MTD<small>Rata-rata dalam Rp</small></h2>" + tabelKat(["Project", "PB", "Receipt", "Rata-rata"], [15, 31, 12, 12, 12, 18], "",
+      r => `<td>${pct(r[7])}</td><td>${pct(r[8])}</td><td>${id(r[9])}</td><td class="b">${id(r[10])}</td>`));
   fit();
   $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
 }
