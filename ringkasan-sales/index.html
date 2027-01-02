@@ -213,6 +213,9 @@ function fit() {
 // ---- Komponen bersama untuk semua menu, selain Ringkasan
 const dec = (v, k = 1) => v.toLocaleString("id-ID", { minimumFractionDigits: k, maximumFractionDigits: k }).replace("-", "−");
 const jt = v => v === "" || v == null ? "–" : dec((/^[-(]/.test(v) ? -1 : 1) * Math.abs(num(String(v).replace(/[()-]/g, ""))) / 1e6);
+// Sales per Category: 1 juta ke atas pakai JT, di bawahnya pakai K (ribu)
+const ringkas = v => Math.abs(v) >= 999500 ? dec(v / 1e6, 0) + " JT" : Math.abs(v) >= 500 ? dec(v / 1e3, 0) + " K" : "0";
+const satuan = v => v === "" || v == null ? "–" : ringkas((/^[-(]/.test(v) ? -1 : 1) * Math.abs(num(String(v).replace(/[()-]/g, ""))));
 const rp = v => Math.abs(v) >= 1e9 ? "Rp " + dec(v / 1e9, 2) + " M" : Math.abs(v) >= 1e7 ? "Rp " + dec(v / 1e6, 1) + " jt" : "Rp " + Math.round(v).toLocaleString("id-ID");
 const pct = s => s ? esc(String(s).replace(".", ",").replace("-", "−")) : "–";
 const pill = s => s ? `<span class="p ${num(s) >= 100 ? "up" : "dn"}">${pct(s)}</span>` : "–";
@@ -274,8 +277,6 @@ function dashboard(d, rows, t) {
   const TL = [["Darul", ["FLOORING AND WALL"]], ["Rizky", ["PAINT AND SUNDRIES"]], ["Agus", ["BUILDING MATERIAL"]], ["Anang", ["APPLIANCES", "KITCHEN", "MISCELLANEOUS"]],
     ["Toby", ["DOORS AND WINDOWS", "HARDWARE", "TOOLS"]], ["Adi", ["ELECTRICAL AND LIGHTING"]], ["Gunawan", ["BATHROOM"]], ["Asrul", ["PLUMBING"]], ["Mansur", ["HOUSEWARE & HOBBIES"]]];
   const nama2 = k => k.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
-  // Angka sales di tabel: 1 juta ke atas pakai JT, di bawahnya pakai K (ribu)
-  const ringkas = v => Math.abs(v) >= 999500 ? f(v / 1e6, 0) + " JT" : Math.abs(v) >= 500 ? f(v / 1e3, 0) + " K" : "0";
   const angka = (v, b, l1, v2, b2, l2) => `<td class="b">${ringkas(v)}</td><td>${apill(v, b)}</td><td>${gplain(growth(v, l1))}</td><td class="m b">${ringkas(v2)}</td><td class="m">${apill(v2, b2)}</td><td class="m">${gplain(growth(v2, l2))}</td>`;
   const tabelTL = () => {
     const cats = rows.filter(r => r[0] !== "TOTAL STORE"), mapped = TL.flatMap(x => x[1]);
@@ -454,7 +455,7 @@ function draw(d) {
   const nk = r => r[0] === "TOTAL STORE" ? "Total Store" : `<span style="display:flex;align-items:center">${icon(r[0], 13)}<span>${nama(r[0])}</span></span>`;
   const isi = (r, c) => Object.assign(c, { tot: r[0] === "TOTAL STORE" });
   $("tb").innerHTML = page("Sales per Category", sub, box("Sales Daily", rp(num(t[1])), "ACH " + pill(t[3]), 0) + box("Sales MTD", rp(num(t[4])), "ACH " + pill(t[6]), 1),
-    "<h2>Sales vs Budget<small>Dalam Rp juta</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), jt(r[1]), jt(r[2]), pill(r[3]), jt(r[4]), jt(r[5]), pill(r[6])])), "w", [27, 11.5, 10.5, 14, 12, 11, 14]) +
+    "<h2>Sales vs Budget<small>JT = juta, K = ribu</small></h2>" + table(["Category", "Daily", "Budget", "ACH", "MTD", "Budget", "ACH"], rows.map(r => isi(r, [nk(r), satuan(r[1]), satuan(r[2]), pill(r[3]), satuan(r[4]), satuan(r[5]), pill(r[6])])), "w", [25, 12.5, 12, 12.5, 13, 12.5, 12.5]) +
     "<h2>Kontribusi dan Receipt MTD</h2>" + table(["Category", "Project", "PB", "Receipt", "Rata-rata (Rp)"], rows.map(r => isi(r, [nk(r), pct(r[7]), pct(r[8]), id(r[9]), id(r[10])])), "z", [36, 15, 14, 14, 21]));
   fit();
   $("st").textContent = "Data tanggal " + ((d[1] || [])[1] || "–") + " · dimuat " + new Date().toLocaleTimeString("id-ID");
