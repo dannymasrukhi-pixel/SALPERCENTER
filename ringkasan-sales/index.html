@@ -274,7 +274,9 @@ function dashboard(d, rows, t) {
   const TL = [["Darul", ["FLOORING AND WALL"]], ["Rizky", ["PAINT AND SUNDRIES"]], ["Agus", ["BUILDING MATERIAL"]], ["Anang", ["APPLIANCES", "KITCHEN", "MISCELLANEOUS"]],
     ["Toby", ["DOORS AND WINDOWS", "HARDWARE", "TOOLS"]], ["Adi", ["ELECTRICAL AND LIGHTING"]], ["Gunawan", ["BATHROOM"]], ["Asrul", ["PLUMBING"]], ["Mansur", ["HOUSEWARE & HOBBIES"]]];
   const nama2 = k => k.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/ And /g, " and ");
-  const angka = (v, b, l1, v2, b2, l2) => `<td class="b">${f(v / 1e6, 0)}</td><td>${apill(v, b)}</td><td>${gplain(growth(v, l1))}</td><td class="m b">${f(v2 / 1e6, 0)}</td><td class="m">${apill(v2, b2)}</td><td class="m">${gplain(growth(v2, l2))}</td>`;
+  // Angka sales di tabel: 1 juta ke atas pakai JT, di bawahnya pakai K (ribu)
+  const ringkas = v => Math.abs(v) >= 999500 ? f(v / 1e6, 0) + " JT" : Math.abs(v) >= 500 ? f(v / 1e3, 0) + " K" : "0";
+  const angka = (v, b, l1, v2, b2, l2) => `<td class="b">${ringkas(v)}</td><td>${apill(v, b)}</td><td>${gplain(growth(v, l1))}</td><td class="m b">${ringkas(v2)}</td><td class="m">${apill(v2, b2)}</td><td class="m">${gplain(growth(v2, l2))}</td>`;
   const tabelTL = () => {
     const cats = rows.filter(r => r[0] !== "TOTAL STORE"), mapped = TL.flatMap(x => x[1]);
     const groups = TL.concat([["–", cats.map(r => r[0]).filter(k => !mapped.includes(k))]]);
@@ -305,7 +307,7 @@ function dashboard(d, rows, t) {
 <h2>Traffic, Invoice, Effective, Basket<small><i class="dot" style="background:#1d5fb8"></i>Actual<i class="dot" style="background:#aab6c8"></i>Last year</small></h2>
 <div class="tri four">${tiebs("people", "Traffic", "Jumlah pengunjung", "traffic")}${tiebs("receipt", "Invoice", "Jumlah transaksi", "invoice")}${tiebs("target", "Effective<br>Traffic", "Invoice ÷ traffic", "effective")}${tiebs("basket", "Basket Size", "Sales per invoice", "basket", true)}</div>
 <h2>Kontribusi terhadap Sales</h2><div class="tri">${share("building", "Sales Project", "#1d5fb8", "project")}${share("tag", "Private Brand", "#b84a0c", "brand")}${share("shield", "Mipro", "#0b7268", "", true)}</div>
-</div><div class="kanan">${tiket()}<h2>Sales per Category<small>Sales dalam Rp juta</small></h2>${tabelTL()}
+</div><div class="kanan">${tiket()}<h2>Sales per Category<small>JT = juta, K = ribu</small></h2>${tabelTL()}
 <p class="ft">Hijau: ACH di atas 100% atau growth naik. Merah: ACH di bawah 100% atau growth turun. Growth dibanding tanggal yang sama tahun lalu.</p></div></div>`;
 }
 const nm = s => String(s).toLowerCase().split(/\s+/).filter((w, i, a) => w && w !== a[i - 1]).map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace(/ And /g, " and ");
