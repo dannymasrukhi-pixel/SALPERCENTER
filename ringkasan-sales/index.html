@@ -373,7 +373,7 @@ function laporan(d, rows, t) {
   // Ticket size: dibanding tanggal sama tahun lalu, kalau kosong dibanding rata-rata hari sebelumnya di bulan ini
   const kelas = ["di bawah 500 rb", "500 rb–1 jt", "1–5 jt", "5–10 jt", "10–20 jt", "20–50 jt", "di atas 50 jt"];
   const tengahNilai = [0.25, 0.75, 3, 7.5, 15, 35, 60];
-  const tk = kelas.map((l, k) => { const [a, m, ly] = g("tk" + (k + 1)); return { l, k, a, ly, avg: lalu.length && invMtd > inv ? (m - a) / lalu.length : 0 }; });
+  const tk = kelas.map((l, k) => { const [a, m, ly, lyM] = g("tk" + (k + 1)); return { l, k, a, m, ly, lyM, avg: lalu.length && invMtd > inv ? (m - a) / lalu.length : 0 }; });
   const tkTotal = tk.reduce((x, c) => x + c.a, 0), adaLy = tk.some(c => c.ly > 0), adaAvg = tk.some(c => c.avg > 0);
   let turun = [];
   if (tkTotal && (adaLy || adaAvg)) {
@@ -383,7 +383,22 @@ function laporan(d, rows, t) {
     if (!tercapai) turun = ubah;
     if (ubah.length) reason.push(`Ticket size: invoice ${tercapai ? "naik" : "turun"} dibanding ${dasar} di ${ubah.map(c => `${c.l} (${n(c.a) === "belum diisi" ? 0 : n(c.a)} vs ${Math.round(c.b).toLocaleString("id-ID")})`).join(", ")}.`);
   }
-  if (tkTotal) reason.push(`${f(tk[0].a / tkTotal * 100)}% invoice hari ini nilainya di bawah 500 rb.`);
+  // Bagian TICKET SIZE: selalu tampil, tercapai atau tidak
+  const bulat = v => Math.round(v).toLocaleString("id-ID"), banding = (a, b) => b ? ` (LY ${bulat(b)}, ${beda(a, b)})` : "";
+  const tiketWa = [];
+  if (tkTotal) {
+    tk.forEach(c => tiketWa.push(`${c.l[0].toUpperCase() + c.l.slice(1)}: ${bulat(c.a)}${banding(c.a, c.ly)} | MTD ${bulat(c.m)}${banding(c.m, c.lyM)}`));
+    const isi = [], banyak = tk.reduce((x, c) => c.a > x.a ? c : x), besarN = tk.slice(3).reduce((x, c) => x + c.a, 0);
+    isi.push(`Terbanyak ${banyak.l}, ${f(banyak.a / tkTotal * 100)}% dari ${bulat(tkTotal)} invoice. Invoice di atas 5 jt ada ${bulat(besarN)} (${f(besarN / tkTotal * 100)}%).`);
+    if (adaLy || adaAvg) {
+      const ac = c => adaLy ? c.ly : c.avg, sel = tk.map(c => ({ ...c, b: ac(c), s: c.a - ac(c) }));
+      const urut = a => a.sort((x, y) => Math.abs(y.s) - Math.abs(x.s)).map(c => `${c.l} (${c.s > 0 ? "+" : "−"}${bulat(Math.abs(c.s))})`).join(", ");
+      const na = sel.filter(c => c.s >= 1), tu = sel.filter(c => c.s <= -1);
+      isi.push(`Dibanding ${adaLy ? "tahun lalu" : "rata-rata harian bulan ini"}, ` + [na.length && "naik: " + urut(na), tu.length && "turun: " + urut(tu)].filter(Boolean).join("; ") + ".");
+      if (!na.length && !tu.length) isi.pop();
+    }
+    tiketWa.push("Analisa: " + isi.join(" "));
+  }
   if (!trf) reason.push("Traffic belum diisi, jadi pengaruh pengunjung belum bisa dinilai.");
 
   const besok = i < 0 ? null : hari.slice(i + 1).find(r => num(r[1]) > 0);
@@ -414,6 +429,7 @@ function laporan(d, rows, t) {
     baris("Traffic", trf, lyTrf, n), baris("Invoice", inv, lyInv, n), baris("Effective Traffic", eff, lyEff, v => f(v) + "%"), baris("Basket Size", bs, lyBs, utuh), "",
     "*MTD*", baris("Sales", mtd, lyMtd, rp), "Budget: " + rp(budgetMtd), "ACH: " + (budgetMtd ? f(mtd / budgetMtd * 100) + "%" : "-"), "",
     "*ACHIEVEMENT SALESPERSON (harian)*", `≥100%: ${atas.length} orang`, `50–99%: ${tengah} orang`, `<50%: ${bawah.length} orang`, "",
+    ...(tiketWa.length ? ["*TICKET SIZE (jumlah invoice)*", ...tiketWa, ""] : []),
     ...(tercapai ? [] : ["*REASON (TIDAK ACHIEVE)*", nomor(reason), ""]), "*PLAN BESOK*", nomor(plan)].join("\n");
 }
 let waEdit = "";
